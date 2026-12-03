@@ -52,32 +52,50 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div></div>
   </section>
 
-  <!-- FILM -->
-  <section class="film-band" id="film" aria-label="RedForge film">
-    <div class="wrap">
-      <div class="film-head label">
-        <span><span class="hot">// RF-FILM-01</span> · Teaser</span>
-        <span>38.5 s · Sound on</span>
-      </div>
-      <figure class="film">
-        <video id="rf-film" preload="none" playsinline controls poster={url('film/redforge-film-poster.jpg')} width="1920" height="1080">
-          <source src={url('film/redforge-film.mp4')} type="video/mp4" />
-        </video>
-        <button class="film-play" type="button" aria-label="Play the RedForge film">
-          <span class="film-play-btn" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M7 4.5v15l12.5-7.5z" fill="currentColor"/></svg></span>
-          <span class="label film-play-text">Play film</span>
-        </button>
-      </figure>
-    </div>
-  </section>
-  <script>
-    const v = document.getElementById('rf-film') as HTMLVideoElement | null;
-    const b = document.querySelector<HTMLButtonElement>('.film-play');
-    if (v && b) {
-      v.controls = false;
-      b.addEventListener('click', () => { v.controls = true; b.hidden = true; v.play(); });
-      v.addEventListener('play', () => { b.hidden = true; v.controls = true; });
-    }
+  <!-- INTRO FILM: plays fullscreen with sound, then reveals the site -->
+  <div class="intro" id="intro" role="dialog" aria-label="RedForge film">
+    <video id="intro-film" playsinline preload="auto" poster={url('film/redforge-film-poster.jpg')}
+      data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
+    <p class="label intro-tap" id="intro-tap" hidden>// Tap to play · Sound on</p>
+    <button class="label intro-skip" id="intro-skip" type="button">Skip →</button>
+  </div>
+  <noscript><style>.intro { display: none !important; }</style></noscript>
+  <script is:inline>
+    (function () {
+      var intro = document.getElementById('intro');
+      var seen = false;
+      try { seen = sessionStorage.getItem('rf-intro') === '1'; } catch (e) {}
+      if (seen || location.hash) { intro.remove(); return; }
+      var root = document.documentElement;
+      root.classList.add('intro-on');
+      var v = document.getElementById('intro-film');
+      var tap = document.getElementById('intro-tap');
+      var done = false;
+      v.src = window.matchMedia('(max-width: 900px)').matches ? v.dataset.sd : v.dataset.hd;
+      function finish() {
+        if (done) return; done = true;
+        try { sessionStorage.setItem('rf-intro', '1'); } catch (e) {}
+        intro.classList.add('intro-out');
+        root.classList.remove('intro-on');
+        setTimeout(function () { v.pause(); intro.remove(); }, 900);
+      }
+      function start() {
+        v.muted = false;
+        return v.play().then(function () { tap.hidden = true; intro.classList.add('playing'); });
+      }
+      start().catch(function () {
+        tap.hidden = false;
+        intro.addEventListener('click', function go(e) {
+          if (e.target.id === 'intro-skip') return;
+          intro.removeEventListener('click', go);
+          start().catch(finish);
+        });
+      });
+      v.addEventListener('ended', finish);
+      v.addEventListener('error', finish);
+      document.getElementById('intro-skip').addEventListener('click', finish);
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') finish(); });
+    })();
   </script>
 
   <!-- 01 ABOUT -->
@@ -228,16 +246,16 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .hero-status { position: relative; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; border-top: 1px solid var(--seam); padding-top: 20px; padding-bottom: 20px; }
   @media (max-width: 640px) { .ro, .hero > :global(.crosshair) { display: none; } .hero { padding-top: 56px; } }
 
-  /* Film */
-  .film-band { padding: clamp(40px, 6vw, 72px) 0 clamp(72px, 10vw, 128px); }
-  .film-head { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; margin: 0 0 16px; }
-  .film { position: relative; margin: 0; background: #000; box-shadow: 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
-  .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #000; }
-  .film-play { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-start; gap: 14px; padding: clamp(12px, 3%, 32px); background: linear-gradient(to top, rgba(5,5,5,.75), rgba(5,5,5,0) 40%); border: 0; cursor: pointer; color: var(--on-red); }
-  .film-play[hidden] { display: none; }
-  .film-play-btn { display: flex; align-items: center; justify-content: center; width: clamp(44px, 5vw, 64px); height: clamp(44px, 5vw, 64px); background: var(--kings-red); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); transition: background-color .15s ease; }
-  .film-play:hover .film-play-btn, .film-play:focus-visible .film-play-btn { background: var(--red-hot); box-shadow: var(--glow-red); }
-  .film-play-text { color: var(--ink); padding-bottom: 4px; }
+  /* Intro film */
+  :global(html.intro-on), :global(html.intro-on body) { overflow: hidden; }
+  .intro { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .8s ease; }
+  .intro.playing { cursor: none; }
+  .intro.intro-out { opacity: 0; pointer-events: none; }
+  .intro video { width: 100%; height: 100%; object-fit: contain; background: #000; }
+  .intro-tap { position: absolute; left: 50%; bottom: clamp(32px, 8vh, 72px); transform: translateX(-50%); margin: 0; color: var(--ink); white-space: nowrap; animation: intro-pulse 2s ease-in-out infinite; }
+  .intro-skip { position: absolute; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); background: none; border: 0; padding: 8px; color: var(--ink-faint); cursor: pointer; transition: color .15s ease; }
+  .intro-skip:hover, .intro-skip:focus-visible { color: var(--ink); }
+  @keyframes intro-pulse { 50% { opacity: .35; } }
 
   /* About */
   .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-5) clamp(48px, 8vw, 120px); align-items: end; }
