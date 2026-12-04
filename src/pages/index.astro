@@ -56,7 +56,7 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   <div class="intro" id="intro" role="dialog" aria-label="RedForge film">
     <video id="intro-film" playsinline preload="auto" poster={url('film/redforge-film-poster.jpg')}
       data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
-    <p class="label intro-tap" id="intro-tap" hidden>// Tap for sound</p>
+    <p class="label intro-tap" id="intro-tap" hidden>// Tap to play · Sound on</p>
     <button class="label intro-skip" id="intro-skip" type="button">Skip →</button>
   </div>
   <noscript><style>.intro { display: none !important; }</style></noscript>
@@ -76,22 +76,17 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
         root.classList.remove('intro-on');
         setTimeout(function () { v.pause(); intro.remove(); }, 900);
       }
-      // Try sound-on autoplay; if the browser blocks it, autoplay muted and
-      // turn the sound on at the first tap, click or key press anywhere.
-      function playing() { intro.classList.add('playing'); }
-      function unmute(e) {
-        if (e && e.target && e.target.id === 'intro-skip') return;
-        ['pointerdown', 'touchend', 'keydown'].forEach(function (t) { document.removeEventListener(t, unmute, true); });
-        tap.hidden = true;
+      function start() {
         v.muted = false;
-        if (v.paused) v.play().then(playing).catch(finish);
+        return v.play().then(function () { tap.hidden = true; intro.classList.add('playing'); });
       }
-      v.muted = false;
-      v.play().then(playing).catch(function () {
-        v.muted = true;
+      start().catch(function () {
         tap.hidden = false;
-        ['pointerdown', 'touchend', 'keydown'].forEach(function (t) { document.addEventListener(t, unmute, true); });
-        v.play().then(playing).catch(function () {});
+        intro.addEventListener('click', function go(e) {
+          if (e.target.id === 'intro-skip') return;
+          intro.removeEventListener('click', go);
+          start().catch(finish);
+        });
       });
       v.addEventListener('ended', finish);
       v.addEventListener('error', finish);
@@ -251,10 +246,10 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   /* Intro film */
   :global(html.intro-on), :global(html.intro-on body) { overflow: hidden; }
   .intro { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .8s ease; }
-  .intro.playing { cursor: default; }
+  .intro.playing { cursor: none; }
   .intro.intro-out { opacity: 0; pointer-events: none; }
   .intro video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  .intro-tap { position: absolute; left: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); padding: 8px; margin: 0; color: var(--ink-muted); white-space: nowrap; pointer-events: none; animation: intro-pulse 2s ease-in-out infinite; }
+  .intro-tap { position: absolute; left: 50%; bottom: clamp(32px, 8vh, 72px); transform: translateX(-50%); margin: 0; color: var(--ink); white-space: nowrap; animation: intro-pulse 2s ease-in-out infinite; }
   .intro-skip { position: absolute; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); background: none; border: 0; padding: 8px; color: var(--ink-faint); cursor: pointer; transition: color .15s ease; }
   .intro-skip:hover, .intro-skip:focus-visible { color: var(--ink); }
   @keyframes intro-pulse { 50% { opacity: .35; } }
