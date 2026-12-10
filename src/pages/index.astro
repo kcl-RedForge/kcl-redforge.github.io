@@ -41,8 +41,11 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
         <h1 id="hero-title" class="title hero-title"><span class="sr-only">KCL </span>RedForge</h1>
         <p class="hero-body">We are King's College London's elite student engineering team, selected by application. This season we are building a Mars rover for the European Rover Challenge and a lunar robot for UK Lunabotics.</p>
         <div class="hero-ctas">
-          <a class="btn btn-ghost" href="#film">Watch the film <span class="label btn-meta">0:38</span></a>
+          <a class="btn btn-ghost" href={site.applyUrl}>Apply <span class="arrow">→</span></a>
           <a class="btn btn-red" href={partnerMail}>Partner with us <span class="arrow">→</span></a>
+        </div>
+        <div class="hero-ctas hero-ctas-2">
+          <a class="btn btn-ghost" href="#film">Watch the film <span class="label btn-meta">0:38</span></a>
         </div>
         <p class="hero-mail"><span class="label">Partnerships</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
       </div>
@@ -232,11 +235,12 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .ro-tl { left: 44px; } .ro-tr { right: 44px; }
   .hero-grid { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
   .hero-copy { position: relative; display: flex; flex-direction: column; align-items: center; isolation: isolate; }
-  .hero-copy > :global(.hero-bgmark) { position: absolute; z-index: -1; left: 50%; top: 52%; width: min(1040px, 118%); height: auto; transform: translate(-50%, -50%); opacity: .16; pointer-events: none; }
+  .hero-copy > :global(.hero-bgmark) { position: absolute; z-index: -1; left: 50%; top: 52%; width: min(620px, 80%); height: auto; transform: translate(-50%, -50%); opacity: .16; pointer-events: none; }
   .hero-kicker { margin: 0 0 24px; }
   .hero-title { font-size: clamp(52px, 13vw, 168px); line-height: .9; letter-spacing: -0.02em; }
   .hero-body { margin: 32px 0 0; max-width: 52ch; color: var(--ink-soft); font-size: clamp(17px, 1.8vw, 21px); line-height: 1.5; }
   .hero-ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .hero-ctas-2 { margin-top: 12px; }
   .btn-meta { color: var(--ink-faint); letter-spacing: .1em; }
   .hero-mail { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px; }
   .hero-photo { margin: clamp(48px, 7vw, 88px) 0 0; width: 100%; text-align: left; }
