@@ -23,83 +23,80 @@ const apply = await section('apply');
 const sponsorText = await section('sponsors');
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
+const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL%20RedForge`;
 const fig = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <Base>
-  <!-- HERO -->
+  <!-- HERO: what RedForge is, the team, who backs us, how to partner -->
   <section class="hero" aria-labelledby="hero-title">
     <div class="grid-bg"></div>
     <div class="hero-glow" aria-hidden="true"></div>
-    <span class="label ro ro-tl">RF-GEN-WEB · REV.1</span>
+    <span class="label ro ro-tl">RF-GEN-WEB · REV.2</span>
     <span class="label ro ro-tr">{site.coordinates}</span>
-    <Crosshair style="left:20px;top:20px" /><Crosshair style="right:20px;top:20px" />
-    <Crosshair style="left:20px;bottom:20px" /><Crosshair style="right:20px;bottom:20px" />
 
-    <div class="wrap hero-inner">
-      <Mark class="hero-mark" />
-      <p class="label hero-kicker">King's College London</p>
-      <h1 id="hero-title" class="wordmark hero-wordmark"><span class="sr-only">KCL </span>RedForge</h1>
-      <p class="label hero-comps">// ERC · Lunabotics</p>
-      <p class="hero-body">King's College London's elite student engineering team. A Mars rover and a lunar robot, built by students.</p>
-      <div class="hero-ctas">
-        <a class="btn btn-red" href={site.applyUrl}>{site.applicationsOpen ? 'Apply now' : 'Applications closed'} <span class="arrow">→</span></a>
-        <a class="btn btn-ghost" href="#projects">See the projects</a>
+    <div class="wrap hero-grid">
+      <div class="hero-copy">
+        <p class="label hero-kicker">King's College London · Student engineering team</p>
+        <h1 id="hero-title" class="title hero-title">KCL RedForge</h1>
+        <p class="hero-body">We are King's College London's student engineering team. This season we are building a Mars rover for the European Rover Challenge and a lunar robot for UK Lunabotics.</p>
+        <div class="hero-ctas">
+          <a class="btn btn-red" href={partnerMail}>Partner with us <span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href="#film">Watch the film <span class="label btn-meta">0:38</span></a>
+        </div>
+        <p class="hero-mail"><span class="label">Partnerships</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
       </div>
+      <figure class="hero-photo">
+        <picture>
+          <source type="image/webp" srcset={`${url('images/team-2026-1200.webp')} 1200w, ${url('images/team-2026-2400.webp')} 2400w`} sizes="(min-width: 1100px) 680px, 100vw" />
+          <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1100px) 680px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" width="2400" height="1350" />
+        </picture>
+        <figcaption class="label">// The {site.season} team at KCL Electronics</figcaption>
+      </figure>
     </div>
-    <div class="wrap"><div class="hero-status label">
-      <span>// Status <span class="hot">online</span></span>
-      <span class={site.applicationsOpen ? 'hot' : ''}>Recruitment {site.season} · {site.applicationsOpen ? 'Applications open · next review 20 Jan' : 'Closed'}</span>
+
+    <div class="wrap"><div class="backed">
+      <p class="label">Backed by</p>
+      <ul class="backed-list">
+        <li><a href="https://www.amd.com" rel="noopener" aria-label="AMD"><img class="backed-amd" src={url('images/sponsors/amd.svg')} alt="AMD" /></a><span class="label">Hardware sponsor</span></li>
+        <li><a class="backed-name" href={site.kclElectronics} rel="noopener">KCL Electronics</a><span class="label">Founding sponsor</span></li>
+      </ul>
     </div></div>
   </section>
 
-  <!-- INTRO FILM: plays fullscreen with sound, then reveals the site -->
-  <div class="intro" id="intro" role="dialog" aria-label="RedForge film">
-    <video id="intro-film" playsinline preload="auto" poster={url('film/redforge-film-poster.jpg')}
-      data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
-    <p class="label intro-tap" id="intro-tap" hidden>// Tap to play · Sound on</p>
-    <button class="label intro-skip" id="intro-skip" type="button">Skip →</button>
-  </div>
-  <noscript><style>.intro { display: none !important; }</style></noscript>
+  <!-- 01 FILM: inline, plays with sound when tapped -->
+  <section class="section film-section" id="film" aria-labelledby="film-title">
+    <div class="wrap">
+      <SectionHead index="01" kicker="Film" title="RedForge in 40 seconds" id="film-title" />
+      <div class="film" id="film-box">
+        <video id="film-video" playsinline preload="none" poster={url('film/redforge-film-poster.jpg')}
+          data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
+        <button class="film-play" id="film-play" type="button" aria-label="Play the film with sound">
+          <span class="film-play-icon" aria-hidden="true"></span>
+          <span class="label">Play · Sound on</span>
+        </button>
+      </div>
+    </div>
+  </section>
   <script is:inline>
     (function () {
-      var intro = document.getElementById('intro');
-      if (location.hash) { intro.remove(); return; }
-      var root = document.documentElement;
-      root.classList.add('intro-on');
-      var v = document.getElementById('intro-film');
-      var tap = document.getElementById('intro-tap');
-      var done = false;
-      v.src = window.matchMedia('(max-width: 900px)').matches ? v.dataset.sd : v.dataset.hd;
-      function finish() {
-        if (done) return; done = true;
-        intro.classList.add('intro-out');
-        root.classList.remove('intro-on');
-        setTimeout(function () { v.pause(); intro.remove(); }, 900);
-      }
-      function start() {
-        v.muted = false;
-        return v.play().then(function () { tap.hidden = true; intro.classList.add('playing'); });
-      }
-      start().catch(function () {
-        tap.hidden = false;
-        intro.addEventListener('click', function go(e) {
-          if (e.target.id === 'intro-skip') return;
-          intro.removeEventListener('click', go);
-          start().catch(finish);
-        });
+      var box = document.getElementById('film-box');
+      var v = document.getElementById('film-video');
+      var btn = document.getElementById('film-play');
+      btn.addEventListener('click', function () {
+        if (!v.src) v.src = window.matchMedia('(max-width: 900px)').matches ? v.dataset.sd : v.dataset.hd;
+        v.muted = false; v.controls = true;
+        box.classList.add('playing');
+        v.play().catch(function () {});
       });
-      v.addEventListener('ended', finish);
-      v.addEventListener('error', finish);
-      document.getElementById('intro-skip').addEventListener('click', finish);
-      document.addEventListener('keydown', function (e) { if (e.key === 'Escape') finish(); });
+      v.addEventListener('ended', function () { box.classList.remove('playing'); v.controls = false; v.load(); });
     })();
   </script>
 
-  <!-- 01 ABOUT -->
+  <!-- 02 ABOUT -->
   <section class="section" aria-labelledby="about-title">
     <div class="wrap about">
       <div>
-        <SectionHead index="01" kicker="About" title={about.title} id="about-title" />
+        <SectionHead index="02" kicker="About" title={about.title} id="about-title" />
         <div class="prose"><about.Content /></div>
       </div>
       <dl class="stats">
@@ -111,10 +108,10 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 02 PROJECTS -->
+  <!-- 03 PROJECTS -->
   <section class="section" id="projects" aria-labelledby="projects-title">
     <div class="wrap">
-      <SectionHead index="02" kicker="Projects" title="Two competitions" id="projects-title" />
+      <SectionHead index="03" kicker="Projects" title="Two competitions" id="projects-title" />
       <div class="projects">
         {projectsRendered.map((p, i) => (
           <article class="project" id={p.data.code.toLowerCase()}>
@@ -151,10 +148,10 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 03 TEAM -->
+  <!-- 04 TEAM -->
   <section class="section" id="team" aria-labelledby="team-title">
     <div class="wrap">
-      <SectionHead index="03" kicker="Team" title="The team" id="team-title" />
+      <SectionHead index="04" kicker="Team" title="The team" id="team-title" />
       {team.length > 0 ? (
         <ul class="team">
           {team.map((m) => (
@@ -170,13 +167,6 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
           ))}
         </ul>
       ) : (
-        <figure class="team-photo">
-          <picture>
-            <source type="image/webp" srcset={`${url('images/team-2026-1200.webp')} 1200w, ${url('images/team-2026-2400.webp')} 2400w`} sizes="(min-width: 1280px) 1200px, 100vw" />
-            <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1280px) 1200px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" loading="lazy" width="2400" height="1350" />
-          </picture>
-          <figcaption class="label">// The {site.season} team</figcaption>
-        </figure>
         <div class="panel">
           <p class="label">// Roster {site.season} · <span class="hot">Applications open</span></p>
           <p class="heading">Applications are open all year. We review the next round on 20 January 2027, so apply now to be in it.</p>
@@ -186,12 +176,36 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 04 APPLY -->
+  <!-- 05 SPONSORS -->
+  <section class="section" id="sponsors" aria-labelledby="sponsors-title">
+    <div class="wrap sponsors">
+      <div>
+        <SectionHead index="05" kicker="Sponsors" title={sponsorText.title} id="sponsors-title" />
+        <div class="prose"><sponsorText.Content /></div>
+        <div class="sponsor-cta">
+          <a class="btn btn-red" href={partnerMail}>Partner with us <span class="arrow">→</span></a>
+          <p class="contact"><span class="label">Email</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
+          <p class="contact"><span class="label">Or DM</span> <a class="link data" href={site.instagram}>{site.instagramHandle}</a></p>
+        </div>
+      </div>
+      <ul class="sponsor-list">
+        {sponsors.map((s) => (
+          <li class="sponsor">
+            <p class="label">{s.data.tier}</p>
+            {s.data.website
+              ? <a class="sponsor-name" href={s.data.website}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
+              : <span class="sponsor-name">{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</span>}
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+  <!-- 06 APPLY -->
   <section class="section apply" id="apply" aria-labelledby="apply-title">
     <div class="grid-bg"></div>
     <div class="apply-glow" aria-hidden="true"></div>
     <div class="wrap apply-inner">
-      <p class="label hot">// 04 · Recruitment {site.season}</p>
+      <p class="label hot">// 06 · Recruitment {site.season}</p>
       <h2 class="display apply-display" id="apply-title">
         {site.applicationsOpen ? <>Apply<br /><span class="red">now</span></> : <>Applications<br /><span class="red">closed</span></>}
       </h2>
@@ -207,59 +221,45 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 05 SPONSORS -->
-  <section class="section" id="sponsors" aria-labelledby="sponsors-title">
-    <div class="wrap sponsors">
-      <div>
-        <SectionHead index="05" kicker="Sponsors" title={sponsorText.title} id="sponsors-title" />
-        <div class="prose"><sponsorText.Content /></div>
-        <div class="sponsor-cta">
-          <a class="btn btn-ghost" href={site.instagram}>Message us on Instagram <span class="arrow">→</span></a>
-          {site.contactEmail && (
-            <p class="contact"><span class="label">Or email</span> <a class="link data" href={`mailto:${site.contactEmail}?subject=Sponsoring%20KCL%20RedForge`}>{site.contactEmail}</a></p>
-          )}
-        </div>
-      </div>
-      <ul class="sponsor-list">
-        {sponsors.map((s) => (
-          <li class="sponsor">
-            <p class="label">{s.data.tier}</p>
-            {s.data.website
-              ? <a class="sponsor-name" href={s.data.website}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
-              : <span class="sponsor-name">{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</span>}
-          </li>
-        ))}
-      </ul>
-    </div>
-  </section>
 </Base>
 
 <style>
   /* Hero */
-  .hero { position: relative; min-height: calc(100svh - 64px); display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 96px 0 0; }
-  .hero-glow { position: absolute; left: 50%; top: 38%; width: min(1100px, 140vw); height: 640px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(226,35,26,.28), rgba(226,35,26,0)); pointer-events: none; }
+  .hero { position: relative; overflow: hidden; padding: clamp(72px, 10vw, 128px) 0 0; }
+  .hero-glow { position: absolute; left: 30%; top: 40%; width: min(1100px, 140vw); height: 640px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(226,35,26,.22), rgba(226,35,26,0)); pointer-events: none; }
   .ro { position: absolute; top: 28px; color: var(--ink-faint); }
   .ro-tl { left: 44px; } .ro-tr { right: 44px; }
-  .hero-inner { position: relative; text-align: center; display: flex; flex-direction: column; align-items: center; flex: 1; justify-content: center; padding-bottom: 48px; }
-  .hero-inner :global(.hero-mark) { width: min(440px, 64vw); height: auto; margin-bottom: clamp(32px, 6vw, 64px); }
-  .hero-kicker { margin: 0 0 18px; font-size: clamp(12px, 1.6vw, 16px); }
-  .hero-wordmark { margin: 0; font-size: clamp(28px, 7vw, 76px); line-height: 0.9; }
-  .hero-comps { margin: 24px 0 0; font-size: clamp(11px, 1.4vw, 14px); }
-  .hero-body { margin: 32px 0 0; max-width: 46ch; color: var(--ink-soft); font-size: clamp(16px, 1.8vw, 19px); }
-  .hero-ctas { margin-top: 32px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
-  .hero-status { position: relative; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px 24px; border-top: 1px solid var(--seam); padding-top: 20px; padding-bottom: 20px; }
-  @media (max-width: 640px) { .ro, .hero > :global(.crosshair) { display: none; } .hero { padding-top: 56px; } }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-5) clamp(32px, 5vw, 72px); align-items: center; }
+  .hero-kicker { margin: 0 0 20px; }
+  .hero-title { font-size: clamp(40px, 6vw, 76px); line-height: .92; }
+  .hero-body { margin: 28px 0 0; max-width: 44ch; color: var(--ink-soft); font-size: clamp(17px, 1.7vw, 20px); line-height: 1.5; }
+  .hero-ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn-meta { color: var(--ink-faint); letter-spacing: .1em; }
+  .hero-mail { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  .hero-photo { margin: 0; }
+  .hero-photo img { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+  .hero-photo figcaption { margin-top: 12px; }
+  .backed { position: relative; margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--seam); padding: 24px 0 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
+  .backed > .label { margin: 0; color: var(--ink-faint); }
+  .backed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
+  .backed-list li { display: flex; align-items: center; gap: 16px; }
+  .backed-list li + li { padding-left: clamp(32px, 5vw, 64px); border-left: 1px solid var(--seam); }
+  .backed-amd { height: 26px; width: auto; }
+  .backed-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 20px; text-transform: uppercase; text-decoration: none; color: var(--ink); }
+  .backed-name:hover { color: var(--red-hot); }
+  @media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
+  @media (max-width: 640px) { .ro { display: none; } .hero { padding-top: 48px; } .backed-list li + li { padding-left: 0; border-left: 0; } }
 
-  /* Intro film */
-  :global(html.intro-on), :global(html.intro-on body) { overflow: hidden; }
-  .intro { position: fixed; inset: 0; z-index: 1000; background: #000; display: flex; align-items: center; justify-content: center; cursor: pointer; transition: opacity .8s ease; }
-  .intro.playing { cursor: none; }
-  .intro.intro-out { opacity: 0; pointer-events: none; }
-  .intro video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  .intro-tap { position: absolute; left: 50%; bottom: clamp(32px, 8vh, 72px); transform: translateX(-50%); margin: 0; color: var(--ink); white-space: nowrap; animation: intro-pulse 2s ease-in-out infinite; }
-  .intro-skip { position: absolute; right: clamp(16px, 3vw, 32px); bottom: clamp(16px, 3vw, 32px); background: none; border: 0; padding: 8px; color: var(--ink-faint); cursor: pointer; transition: color .15s ease; }
-  .intro-skip:hover, .intro-skip:focus-visible { color: var(--ink); }
-  @keyframes intro-pulse { 50% { opacity: .35; } }
+  /* Film */
+  .film { position: relative; aspect-ratio: 16 / 9; background: #000; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+  .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .film.playing video { object-fit: contain; }
+  .film-play { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: linear-gradient(rgba(5,5,5,.1), rgba(5,5,5,.45)); border: 0; cursor: pointer; color: var(--ink); }
+  .film-play .label { color: var(--ink); }
+  .film-play-icon { width: 88px; height: 88px; background: var(--kings-red); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); position: relative; transition: background-color .15s ease; }
+  .film-play-icon::after { content: ""; position: absolute; left: 36px; top: 28px; border-left: 22px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
+  .film-play:hover .film-play-icon, .film-play:focus-visible .film-play-icon { background: var(--red-hot); }
+  .film.playing .film-play { display: none; }
 
   /* About */
   .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-5) clamp(48px, 8vw, 120px); align-items: end; }
@@ -308,9 +308,6 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .member-course { margin: 8px 0 0; }
   .panel { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); padding: clamp(24px, 4vw, 48px); max-width: 720px; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .panel .heading { margin: 16px 0 24px; }
-  .team-photo { margin: 0 0 32px; }
-  .team-photo img { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
-  .team-photo figcaption { margin-top: 12px; color: var(--ink-muted); }
 
   /* Apply */
   .apply { overflow: hidden; }
