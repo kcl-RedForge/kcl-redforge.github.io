@@ -47,8 +47,8 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
       </div>
       <figure class="hero-photo">
         <picture>
-          <source type="image/webp" srcset={`${url('images/team-2026-1200.webp')} 1200w, ${url('images/team-2026-2400.webp')} 2400w`} sizes="(min-width: 1100px) 680px, 100vw" />
-          <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1100px) 680px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" width="2400" height="1350" />
+          <source type="image/webp" srcset={`${url('images/team-2026-1200.webp')} 1200w, ${url('images/team-2026-2400.webp')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" />
+          <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" width="2400" height="1350" />
         </picture>
         <figcaption class="label">// The {site.season} team at KCL Electronics</figcaption>
       </figure>
@@ -66,7 +66,7 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   <!-- 01 FILM: inline, plays with sound when tapped -->
   <section class="section film-section" id="film" aria-labelledby="film-title">
     <div class="wrap">
-      <SectionHead index="01" kicker="Film" title="RedForge in 40 seconds" id="film-title" />
+      <SectionHead index="01" kicker="Film" title="Our mission" id="film-title" />
       <div class="film" id="film-box">
         <video id="film-video" playsinline preload="none" poster={url('film/redforge-film-poster.jpg')}
           data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
@@ -100,10 +100,10 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
         <div class="prose"><about.Content /></div>
       </div>
       <dl class="stats">
-        <div><dt class="label">Competitions</dt><dd class="stat">02</dd></div>
-        <div><dt class="label">Rover mass</dt><dd class="stat">75<small>kg</small></dd></div>
-        <div><dt class="label">Lunabotics build cycle</dt><dd class="stat">1<small>yr</small></dd></div>
         <div><dt class="label">KCL Electronics makers</dt><dd class="stat">140+</dd></div>
+        <div><dt class="label">RedForge members</dt><dd class="stat">27</dd></div>
+        <div><dt class="label">Mars rover, up to</dt><dd class="stat">75<small>kg</small></dd></div>
+        <div><dt class="label">Lunar robot, up to</dt><dd class="stat">80<small>kg</small></dd></div>
       </dl>
     </div>
   </section>
@@ -226,20 +226,21 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
 <style>
   /* Hero */
   .hero { position: relative; overflow: hidden; padding: clamp(72px, 10vw, 128px) 0 0; }
-  .hero-glow { position: absolute; left: 30%; top: 40%; width: min(1100px, 140vw); height: 640px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(226,35,26,.22), rgba(226,35,26,0)); pointer-events: none; }
+  .hero-glow { position: absolute; left: 50%; top: 22%; width: min(1100px, 140vw); height: 640px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(226,35,26,.22), rgba(226,35,26,0)); pointer-events: none; }
   .ro { position: absolute; top: 28px; color: var(--ink-faint); }
   .ro-tl { left: 44px; } .ro-tr { right: 44px; }
-  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-5) clamp(32px, 5vw, 72px); align-items: center; }
-  .hero-kicker { margin: 0 0 20px; }
-  .hero-title { font-size: clamp(40px, 6vw, 76px); line-height: .92; }
-  .hero-body { margin: 28px 0 0; max-width: 44ch; color: var(--ink-soft); font-size: clamp(17px, 1.7vw, 20px); line-height: 1.5; }
-  .hero-ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .hero-grid { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .hero-copy { display: flex; flex-direction: column; align-items: center; }
+  .hero-kicker { margin: 0 0 24px; }
+  .hero-title { font-size: clamp(52px, 13vw, 168px); line-height: .9; letter-spacing: -0.02em; }
+  .hero-body { margin: 32px 0 0; max-width: 52ch; color: var(--ink-soft); font-size: clamp(17px, 1.8vw, 21px); line-height: 1.5; }
+  .hero-ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .btn-meta { color: var(--ink-faint); letter-spacing: .1em; }
-  .hero-mail { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-  .hero-photo { margin: 0; }
+  .hero-mail { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px; }
+  .hero-photo { margin: clamp(48px, 7vw, 88px) 0 0; width: 100%; text-align: left; }
   .hero-photo img { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .hero-photo figcaption { margin-top: 12px; }
-  .backed { position: relative; margin-top: clamp(56px, 8vw, 96px); border-top: 1px solid var(--seam); padding: 24px 0 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
+  .backed { position: relative; margin-top: clamp(40px, 6vw, 72px); border-top: 1px solid var(--seam); padding: 24px 0 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
   .backed > .label { margin: 0; color: var(--ink-faint); }
   .backed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
   .backed-list li { display: flex; align-items: center; gap: 16px; }
@@ -247,7 +248,6 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .backed-amd { height: 26px; width: auto; }
   .backed-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 20px; text-transform: uppercase; text-decoration: none; color: var(--ink); }
   .backed-name:hover { color: var(--red-hot); }
-  @media (max-width: 960px) { .hero-grid { grid-template-columns: minmax(0, 1fr); } }
   @media (max-width: 640px) { .ro { display: none; } .hero { padding-top: 48px; } .backed-list li + li { padding-left: 0; border-left: 0; } }
 
   /* Film */
