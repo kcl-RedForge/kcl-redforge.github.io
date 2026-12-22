@@ -27,6 +27,7 @@ const team = defineCollection({
   schema: z.object({
     name: z.string(),
     role: z.string(),
+    roleNote: z.string().optional(),    // secondary roles, shown smaller on the Team page only
     project: z.enum(['ERC', 'LUN', 'MCX', 'GEN']),
     team: z.string().optional(),        // sub-team, e.g. Mechatronics; "Leads" for project leads
     course: z.string().optional(),

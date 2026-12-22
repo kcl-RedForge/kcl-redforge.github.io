@@ -33,6 +33,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
                 <div class="member-body">
                   <h3 class="member-name">{m.data.name}</h3>
                   <p class="label member-role">{m.data.role}</p>
+                  {m.data.roleNote && <p class="label member-rolenote">{m.data.roleNote}</p>}
                   {m.data.course && <p class="member-course">{m.data.course}</p>}
                   {m.data.bio && <p class="member-bio">{m.data.bio}</p>}
                   {m.data.linkedin && <a class="link label member-link" href={m.data.linkedin}>LinkedIn →</a>}
@@ -72,6 +73,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
   .member-body { padding: 22px 24px 24px; }
   .member-name { font-family: var(--display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 20px; line-height: 1.1; margin: 0; }
   .member-role { color: var(--kings-red); margin: 12px 0 0; }
+  .member-rolenote { color: var(--ink-muted); margin: 6px 0 0; font-size: 10px; }
   .member-course { margin: 8px 0 0; color: var(--ink-muted); font-size: 14px; }
   .member-bio { margin: 16px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
   .member-link { display: inline-block; margin-top: 16px; }
