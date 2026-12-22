@@ -1,4 +1,4 @@
-"""Writes the body outlines in src/data/team-photo.json (used by src/components/TeamPhoto.astro).
+"""Writes the outlines in src/data/team-photo.json and team-photo-sponsors.json (used by src/components/TeamPhoto.astro).
 
 Each person is traced by hand on the 16:9 team photo, in a 2000 x 1125 grid. The people and objects
 standing in front of someone are then cut out of their outline, so the front person always wins.
@@ -54,6 +54,15 @@ OBJECTS = [
     [(1465,705),(1472,703),(1492,745),(1482,745)],
 ]
 
+# Sponsors' hardware: file name in src/content/sponsors -> outlines. The two AMD boxes are the
+# MS-S1 MAX (AMD Ryzen AI) and the Kria KR260 kit.
+SPONSORS = {
+    'amd': [
+        [(904,691),(1072,689),(1080,701),(1080,843),(902,845),(901,707)],
+        [(1112,720),(1150,720),(1150,724),(1206,727),(1206,840),(1111,835),(1110,730)],
+    ],
+}
+
 FRONT_TO_BACK = [12, 13, 14, 15, 16, 2, 8, 5, 3, 11, 10, 6, 4, 9, 7, 1]
 
 
@@ -77,7 +86,7 @@ def path(shape):
     return d
 
 
-in_front = unary_union([Polygon(o).buffer(0) for o in OBJECTS])
+in_front = unary_union([Polygon(o).buffer(0) for o in OBJECTS + sum(SPONSORS.values(), [])])
 outlines = {}
 for n in FRONT_TO_BACK:
     body = unary_union([smooth(p) for p in PEOPLE[n]])
@@ -89,3 +98,13 @@ people = json.loads(file.read_text())
 for p in people:
     p['outline'] = outlines[p['n']]
 file.write_text('[\n' + ',\n'.join('  ' + json.dumps(p, ensure_ascii=False) for p in people) + '\n]\n')
+
+sponsors = []
+for sponsor, outlines in SPONSORS.items():
+    x0, y0, x1, y1 = MultiPolygon([Polygon(o) for o in outlines]).bounds
+    sponsors.append({
+        'sponsor': sponsor,
+        'x': round((x0 + x1) / 40, 2), 'y': round((y0 + y1) / 22.5, 2), 'top': round(y0 / 11.25, 2),
+        'outline': ''.join(path(Polygon(o)) for o in outlines),
+    })
+(file.parent / 'team-photo-sponsors.json').write_text(json.dumps(sponsors, indent=2) + '\n')

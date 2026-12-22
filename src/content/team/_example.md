@@ -7,5 +7,7 @@ project: ERC          # ERC, LUN, MCX, or GEN for whole-team roles
 course: MEng Mechanical Engineering, Year 3   # optional
 photo: /images/team/jane-doe.jpg              # optional: square photo in public/images/team/
 linkedin: https://www.linkedin.com/in/example # optional
+github: https://github.com/example             # optional
+x: https://x.com/example                       # optional
 order: 10             # lower numbers show first
 ---

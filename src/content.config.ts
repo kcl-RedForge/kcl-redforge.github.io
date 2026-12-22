@@ -35,6 +35,8 @@ const team = defineCollection({
     bio: z.string().optional(),
     photo: z.string().optional(),       // path under public/, e.g. /images/team/jane.jpg (4:3, B&W)
     linkedin: z.string().url().optional(),
+    github: z.string().url().optional(),
+    x: z.string().url().optional(),
     order: z.number().default(100),
   }),
 });

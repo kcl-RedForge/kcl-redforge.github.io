@@ -15,6 +15,7 @@ const groups = [
 // Card photos: true = colour (public/images/team/colour/<id>.jpg), false = B&W.
 const cardColour = true;
 const cardPhoto = (p: string) => cardColour && p.endsWith('.jpg') ? p.replace('/images/team/', '/images/team/colour/') : p;
+const links = (d: any) => [['LinkedIn', d.linkedin], ['GitHub', d.github], ['X', d.x]].filter(([, href]) => href);
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 ---
 <Base title="The team · KCL RedForge" description="Meet the KCL RedForge team building a Mars rover for the European Rover Challenge 2027 and a lunar robot for UK Lunabotics 2027.">
@@ -39,7 +40,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
                   {m.data.roleNote && <p class="label member-rolenote">{m.data.roleNote}</p>}
                   {m.data.course && <p class="member-course">{m.data.course}</p>}
                   {m.data.bio && <p class="member-bio">{m.data.bio}</p>}
-                  {m.data.linkedin && <a class="link label member-link" href={m.data.linkedin}>LinkedIn →</a>}
+                  {links(m.data).length > 0 && <p class="member-links">{links(m.data).map(([label, href]) => <a class="link label" href={href} aria-label={`${m.data.name} on ${label}`}>{label} →</a>)}</p>}
                 </div>
               </li>
             ))}
@@ -80,7 +81,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
   .member-rolenote { color: var(--ink-muted); margin: 6px 0 0; font-size: 10px; }
   .member-course { margin: 8px 0 0; color: var(--ink-muted); font-size: 14px; }
   .member-bio { margin: 16px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
-  .member-link { display: inline-block; margin-top: 16px; }
+  .member-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0 0; }
   .team-panel { margin-top: 56px; }
   .panel { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); padding: clamp(24px, 4vw, 48px); max-width: 720px; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .panel .heading { margin: 16px 0 24px; }

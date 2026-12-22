@@ -2,10 +2,12 @@
 // Team photo where every person turns red on hover and opens their Team card. Data: src/data/team-photo.json.
 // "x, y, w, h" is the face as percentages of the photo; "outline" is the whole visible body in a 2000 x 1125 grid,
 // written by tools/team-photo-outlines.py. "member" is a file name in src/content/team (e.g. "mansi").
+// Sponsors' hardware works the same way and opens the Sponsors page: src/data/team-photo-sponsors.json.
 // Someone without a card yet needs a "name": they turn red and show it, and get a link once the card exists.
 import { getCollection } from 'astro:content';
 import site from '../data/site.json';
 import photo from '../data/team-photo.json';
+import kit from '../data/team-photo-sponsors.json';
 import { url } from '../lib/url';
 
 const cards = new Map((await getCollection('team')).map((m) => [m.id, m.data.name]));
@@ -16,6 +18,11 @@ const people = (photo as { x: number; y: number; h: number; member: string; name
     href: cards.has(p.member) ? url(`team/#${p.member}`) : undefined,
   }))
   .filter((p) => p.name);
+const sponsors = new Map((await getCollection('sponsors')).map((s) => [s.id, s.data]));
+const hardware = kit.filter((k) => sponsors.has(k.sponsor)).map((k) => {
+  const { name, tier } = sponsors.get(k.sponsor)!;
+  return { ...k, name: `${name} · ${tier}`, href: url(`sponsors/#sponsor-${k.sponsor}`) };
+});
 ---
 <figure class="hero-photo">
   <div class="photo" id="team-photo">
@@ -27,9 +34,15 @@ const people = (photo as { x: number; y: number; h: number; member: string; name
       {people.map((p) => {
         const data = { 'data-name': p.name, 'data-x': p.x, 'data-y': p.y, 'data-top': +(p.y - p.h / 2).toFixed(2) };
         return p.href
-          ? <a class="person" href={p.href} aria-label={p.name} {...data}><path d={p.outline} /></a>
-          : <g class="person" tabindex="0" role="img" aria-label={p.name} {...data}><path d={p.outline} /></g>;
+          ? <a class="spot" href={p.href} aria-label={p.name} {...data}><path d={p.outline} /></a>
+          : <g class="spot" tabindex="0" role="img" aria-label={p.name} {...data}><path d={p.outline} /></g>;
       })}
+    </svg>
+    <svg class="hardware" viewBox="0 0 2000 1125" role="group" aria-label="Sponsored hardware in the photo">
+      {hardware.map((k) => (
+        <a class="spot" href={k.href} aria-label={k.name} data-goatcounter-click={`photo-${k.sponsor}`}
+          data-name={k.name} data-x={k.x} data-y={k.y} data-top={k.top}><path d={k.outline} /></a>
+      ))}
     </svg>
     <span class="label person-name" id="team-photo-name" aria-hidden="true"></span>
   </div>
@@ -44,13 +57,13 @@ const people = (photo as { x: number; y: number; h: number; member: string; name
 </figure>
 
 {people.length > 0 && <script is:inline>
-  // Shows the name above whoever is hovered or focused. On touch screens a tap turns the person red
-  // and shows a button that opens the profile; a tap that just misses picks the nearest face.
+  // Shows the name above the person or sponsored box that is hovered or focused. On touch screens a tap
+  // turns it red and shows a button that opens the profile or sponsor; a tap that just misses picks the nearest face.
   (function () {
     var photo = document.getElementById('team-photo');
     var label = document.getElementById('team-photo-name');
     var button = document.getElementById('team-photo-picked');
-    var people = [].slice.call(photo.querySelectorAll('.person'));
+    var spots = [].slice.call(photo.querySelectorAll('.spot'));
     var touch = false;
     function showName(person) {
       label.classList.toggle('on', !!person);
@@ -61,13 +74,13 @@ const people = (photo as { x: number; y: number; h: number; member: string; name
     }
     function nearest(e) {
       var r = photo.getBoundingClientRect(), best = null, bestDistance = 40;
-      people.forEach(function (p) {
+      spots.forEach(function (p) {
         var d = Math.hypot(r.left + r.width * p.dataset.x / 100 - e.clientX, r.top + r.height * p.dataset.y / 100 - e.clientY);
         if (d < bestDistance) { best = p; bestDistance = d; }
       });
       return best;
     }
-    people.forEach(function (p) {
+    spots.forEach(function (p) {
       p.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') showName(p); });
       p.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') showName(null); });
       p.addEventListener('focus', function () { if (p.matches(':focus-visible')) showName(p); });
@@ -77,9 +90,9 @@ const people = (photo as { x: number; y: number; h: number; member: string; name
     photo.addEventListener('click', function (e) {
       if (!touch || e.detail === 0) return;
       e.preventDefault();
-      var picked = e.target.closest('.person') || nearest(e);
+      var picked = e.target.closest('.spot') || nearest(e);
       var href = picked && picked.getAttribute('href');
-      people.forEach(function (p) { p.classList.toggle('active', p === picked); });
+      spots.forEach(function (p) { p.classList.toggle('active', p === picked); });
       showName(href ? null : picked); // the button already has the name
       button.hidden = !href;
       if (href) { button.href = href; button.firstElementChild.textContent = picked.dataset.name; }
@@ -93,17 +106,20 @@ const people = (photo as { x: number; y: number; h: number; member: string; name
   .hero-photo img { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .hero-photo figcaption { margin-top: 12px; }
   /* The blend is on the whole svg: an svg is its own layer, so blending a path inside it would not reach the photo. */
-  .people { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
-  .person { pointer-events: auto; outline: none; -webkit-tap-highlight-color: transparent; }
-  .person path { fill: var(--red-hot); fill-rule: evenodd; opacity: 0; transition: opacity .15s ease; }
-  .person:focus-visible path, .person.active path { opacity: 1; }
+  .people, .hardware { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .people { mix-blend-mode: multiply; }
+  .spot { pointer-events: auto; outline: none; -webkit-tap-highlight-color: transparent; }
+  .spot path { fill: var(--red-hot); fill-rule: evenodd; opacity: 0; transition: opacity .15s ease; }
+  .spot:focus-visible path, .spot.active path { opacity: 1; }
+  /* The boxes are dark, so multiplying would not show: they get a see-through red and an outline instead. */
+  .hardware path { fill-opacity: .5; stroke: var(--red-hot); stroke-width: 4; stroke-linejoin: round; }
   .person-name { position: absolute; transform: translateX(-50%); margin-bottom: 8px; padding: 8px 10px; background: var(--kings-red); color: #fff; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
   .person-name.on { opacity: 1; }
   .hint-touch { display: none; }
   .picked { margin-top: 16px; }
   .picked[hidden] { display: none; }
   @media (hover: hover) {
-    .person:hover path { opacity: 1; }
+    .spot:hover path { opacity: 1; }
   }
   @media (hover: none) { .hint-hover { display: none; } .hint-touch { display: inline; } }
 </style>
