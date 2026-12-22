@@ -22,7 +22,7 @@ Everything you'd normally want to change is a small text file. Open it on GitHub
 Notes:
 - Files starting with `_` never show on the site; they're templates.
 - The team section shows a "core team forming" panel until the first member file exists.
-- Applications are always open, in cycles. The next cycle close date is `"cycleCloses"` in `site.json` (set it to `""` to hide it) and is also written in `src/content/sections/apply.md`. If they ever need to close, set `"applicationsOpen": false` and the buttons switch to a "follow us on Instagram" message.
+- Applications are always open, in cycles. The next cycle close date is `"cycleCloses"` in `site.json` (set it to `""` to hide it) and is also written in `src/content/sections/apply.md`, `src/pages/index.astro` and `src/pages/team.astro`. If they ever need to close, set `"applicationsOpen": false` and the buttons switch to a "follow us on Instagram" message.
 - If a change breaks the build, the live site stays on the last good version. Check the **Actions** tab to see what went wrong.
 
 ## Style
