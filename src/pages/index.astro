@@ -10,11 +10,6 @@ import { url } from '../lib/url';
 const byOrder = (a: any, b: any) => a.data.order - b.data.order;
 const projects = (await getCollection('projects')).sort(byOrder);
 const team = (await getCollection('team')).sort(byOrder);
-const groups = [
-  { title: 'Leads', members: team.filter((m) => m.data.team === 'Leads') },
-  { title: 'ERC 2027 · European Rover Challenge', members: team.filter((m) => m.data.project === 'ERC' && m.data.team !== 'Leads') },
-  { title: 'Lunabotics 2027 · UK Lunabotics', members: team.filter((m) => m.data.project === 'LUN' && m.data.team !== 'Leads') },
-].filter((g) => g.members.length > 0);
 const sponsors = (await getCollection('sponsors')).sort(byOrder);
 
 const projectsRendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
@@ -161,30 +156,27 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   <section class="section" id="team" aria-labelledby="team-title">
     <div class="wrap">
       <SectionHead index="04" kicker="Team" title="The team" id="team-title" />
-      {team.length > 0 && groups.map((g) => (
-        <div class="team-group">
-          <p class="label team-group-title">// {g.title} <span class="team-count">· {g.members.length}</span></p>
-          <ul class="team">
-            {g.members.map((m) => (
-              <li class="member">
-                <div class="member-photo">
+      <div class="gallery-head">
+        <p class="label team-group-title">// {team.length} members · ERC 2027 · Lunabotics 2027</p>
+        <a class="btn btn-ghost" href={url('team/')}>Meet the whole team <span class="arrow">→</span></a>
+      </div>
+      <div class="gallery" role="region" aria-label="Team members, scroll sideways" tabindex="0">
+        <ul class="gallery-track">
+          {team.map((m) => (
+            <li class="g-item">
+              <a href={url(`team/#${m.id}`)} class="g-link">
+                <div class="g-photo">
                   {m.data.photo
-                    ? <img src={url(m.data.photo)} alt={m.data.name} loading="lazy" width="800" height="600" />
+                    ? <img src={url(m.data.photo)} alt="" loading="lazy" width="800" height="600" />
                     : <span class="avatar-empty label" aria-hidden="true">{initials(m.data.name)}</span>}
-                  {m.data.joined && <p class="joined"><span class="label">Joined</span><span class="joined-v">{m.data.joined.replace(/ (\d\d)$/, ' \u2019$1')}</span></p>}
                 </div>
-                <div class="member-body">
-                  <h3 class="member-name">{m.data.name}</h3>
-                  <p class="label member-role">{m.data.role}</p>
-                  {m.data.course && <p class="member-course">{m.data.course}</p>}
-                  {m.data.bio && <p class="member-bio">{m.data.bio}</p>}
-                  {m.data.linkedin && <a class="link label member-link" href={m.data.linkedin}>LinkedIn →</a>}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </div>
-      ))}
+                <p class="g-name">{m.data.name}</p>
+                <p class="label g-role">{m.data.role}</p>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </div>
       <div class="panel team-panel">
         <p class="label">// Roster {site.season} · <span class="hot">Applications open</span></p>
         <p class="heading">Applications are open all year. We review the next round on 20 January 2027, so apply now to be in it.</p>
@@ -319,27 +311,20 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   /* Team */
-  .team-group { margin-top: 56px; }
-  .team-group:first-of-type { margin-top: 0; }
-  .team-group-title { color: var(--kings-red); margin: 0 0 20px; }
-  .team-count { color: var(--ink-faint); }
-  .team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-  @media (max-width: 960px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  @media (max-width: 600px) { .team { grid-template-columns: minmax(0, 1fr); } }
-  .member { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); display: flex; flex-direction: column; }
-  .member-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--seam); background: var(--void); }
-  .member-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
-  .member-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,0) 70%, rgba(15,14,14,.9) 100%); pointer-events: none; }
+  .team-group-title { color: var(--kings-red); margin: 0; }
+  .gallery-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+  .gallery { overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--gutter, 24px); scrollbar-width: thin; scrollbar-color: var(--seam) transparent; margin: 0 calc(-1 * var(--gutter, 24px)); padding: 0 var(--gutter, 24px) 16px; mask-image: linear-gradient(90deg, transparent 0, #000 calc(var(--gutter, 24px) * .6), #000 calc(100% - var(--gutter, 24px)), transparent 100%); }
+  .gallery:focus-visible { outline: 2px solid var(--kings-red); outline-offset: 4px; }
+  .gallery-track { list-style: none; margin: 0; padding: 0; display: flex; gap: 16px; width: max-content; }
+  .g-item { width: clamp(180px, 22vw, 240px); scroll-snap-align: start; flex: none; }
+  .g-link { display: block; text-decoration: none; color: inherit; background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); }
+  .g-link:hover { box-shadow: inset 0 0 0 1px var(--kings-red); }
+  .g-photo { aspect-ratio: 4 / 3; overflow: hidden; background: var(--void); border-bottom: 1px solid var(--seam); }
+  .g-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); transition: filter .2s; }
+  .g-link:hover .g-photo img { filter: grayscale(0); }
   .avatar-empty { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 28px; color: var(--ink-faint); }
-  .joined { position: absolute; left: 0; top: 0; margin: 0; z-index: 2; background: var(--kings-red); color: #fff; padding: 8px 14px 9px 12px; display: flex; flex-direction: column; gap: 3px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
-  .joined .label { font-size: 10px; color: #fff; }
-  .joined-v { font-family: var(--display); font-weight: 900; font-stretch: 125%; font-size: 19px; line-height: 1; text-transform: uppercase; }
-  .member-body { padding: 22px 24px 24px; }
-  .member-name { font-family: var(--display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 20px; line-height: 1.1; margin: 0; }
-  .member-role { color: var(--kings-red); margin: 12px 0 0; }
-  .member-course { margin: 8px 0 0; color: var(--ink-muted); font-size: 14px; }
-  .member-bio { margin: 16px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
-  .member-link { display: inline-block; margin-top: 16px; }
+  .g-name { font-family: var(--display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 15px; line-height: 1.15; margin: 0; padding: 14px 16px 0; }
+  .g-role { color: var(--ink-muted); margin: 6px 0 0; padding: 0 16px 16px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .team-panel { margin-top: 56px; }
   .panel { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); padding: clamp(24px, 4vw, 48px); max-width: 720px; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .panel .heading { margin: 16px 0 24px; }
