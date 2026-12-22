@@ -352,7 +352,7 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .apply-display .red { color: var(--kings-red); }
   .apply-body { margin-top: 40px; font-size: clamp(17px, 2vw, 21px); }
   .apply-body :global(p) { color: var(--ink); }
-  .apply-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 260px)); column-gap: 24px; margin: 48px 0; border-top: 1px solid var(--seam); }
+  .apply-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; margin: 48px 0; border-top: 1px solid var(--seam); }
   .apply-grid > div { padding: 24px 0; }
   .apply-grid dd { margin: 12px 0 0; }
   .title.small { font-size: clamp(20px, 3vw, 34px); }
