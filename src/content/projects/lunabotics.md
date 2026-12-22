@@ -3,13 +3,13 @@ code: LUN
 name: UK Lunabotics
 summary: A lunar construction robot that crosses craters, digs regolith and builds a berm.
 organiser: The Open University
-location: Simulated lunar arena
+location: Simulated lunar arena, The Open University
 website: https://uklunabotics.co.uk
 disciplines: [Digging mechanism, Drivetrain, Electronics, Autonomy]
 stats:
-  - { value: "1 year", label: "Build cycle" }
-  - { value: "Autonomy", label: "Scores extra" }
-image: /images/moon.png
+  - { value: "80 kg", label: "Robot mass limit" }
+  - { value: "July", label: "Finals" }
+image: /images/moon.webp
 imageCaption: "The Moon, NASA Lunar Reconnaissance Orbiter imagery"
 order: 2
 ---
