@@ -10,6 +10,11 @@ import { url } from '../lib/url';
 const byOrder = (a: any, b: any) => a.data.order - b.data.order;
 const projects = (await getCollection('projects')).sort(byOrder);
 const team = (await getCollection('team')).sort(byOrder);
+const groups = [
+  { title: 'Leads', members: team.filter((m) => m.data.team === 'Leads') },
+  { title: 'ERC 2027 · European Rover Challenge', members: team.filter((m) => m.data.project === 'ERC' && m.data.team !== 'Leads') },
+  { title: 'Lunabotics 2027 · UK Lunabotics', members: team.filter((m) => m.data.project === 'LUN' && m.data.team !== 'Leads') },
+].filter((g) => g.members.length > 0);
 const sponsors = (await getCollection('sponsors')).sort(byOrder);
 
 const projectsRendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
@@ -156,27 +161,35 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   <section class="section" id="team" aria-labelledby="team-title">
     <div class="wrap">
       <SectionHead index="04" kicker="Team" title="The team" id="team-title" />
-      {team.length > 0 ? (
-        <ul class="team">
-          {team.map((m) => (
-            <li class="member">
-              {m.data.photo
-                ? <img class="avatar" src={url(m.data.photo)} alt="" loading="lazy" width="320" height="320" />
-                : <span class="avatar avatar-empty label" aria-hidden="true">{initials(m.data.name)}</span>}
-              <p class="label member-code">{m.data.project}</p>
-              <h3 class="heading">{m.data.linkedin ? <a class="link-plain" href={m.data.linkedin}>{m.data.name}</a> : m.data.name}</h3>
-              <p class="member-role">{m.data.role}</p>
-              {m.data.course && <p class="label member-course">{m.data.course}</p>}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <div class="panel">
-          <p class="label">// Roster {site.season} · <span class="hot">Applications open</span></p>
-          <p class="heading">Applications are open all year. We review the next round on 20 January 2027, so apply now to be in it.</p>
-          <a class="link label" href="#apply">Apply →</a>
+      {team.length > 0 && groups.map((g) => (
+        <div class="team-group">
+          <p class="label team-group-title">// {g.title} <span class="team-count">· {g.members.length}</span></p>
+          <ul class="team">
+            {g.members.map((m) => (
+              <li class="member">
+                <div class="member-photo">
+                  {m.data.photo
+                    ? <img src={url(m.data.photo)} alt={m.data.name} loading="lazy" width="800" height="600" />
+                    : <span class="avatar-empty label" aria-hidden="true">{initials(m.data.name)}</span>}
+                  {m.data.joined && <p class="joined"><span class="label">Joined</span><span class="joined-v">{m.data.joined.replace(/ (\d\d)$/, ' \u2019$1')}</span></p>}
+                </div>
+                <div class="member-body">
+                  <h3 class="member-name">{m.data.name}</h3>
+                  <p class="label member-role">{m.data.role}</p>
+                  {m.data.course && <p class="member-course">{m.data.course}</p>}
+                  {m.data.bio && <p class="member-bio">{m.data.bio}</p>}
+                  {m.data.linkedin && <a class="link label member-link" href={m.data.linkedin}>LinkedIn →</a>}
+                </div>
+              </li>
+            ))}
+          </ul>
         </div>
-      )}
+      ))}
+      <div class="panel team-panel">
+        <p class="label">// Roster {site.season} · <span class="hot">Applications open</span></p>
+        <p class="heading">Applications are open all year. We review the next round on 20 January 2027, so apply now to be in it.</p>
+        <a class="link label" href="#apply">Apply →</a>
+      </div>
     </div>
   </section>
 
@@ -306,12 +319,28 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   }
 
   /* Team */
-  .team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-5) var(--space-4); }
-  .avatar { width: 100%; aspect-ratio: 1; object-fit: cover; filter: grayscale(1) contrast(1.1); background: var(--void-raised); box-shadow: 0 0 0 1px var(--seam); margin-bottom: 16px; }
-  .avatar-empty { display: flex; align-items: center; justify-content: center; font-size: 28px; color: var(--ink-faint); }
-  .member-code { margin: 0 0 8px; }
-  .member-role { margin: 6px 0 0; color: var(--ink-soft); }
-  .member-course { margin: 8px 0 0; }
+  .team-group { margin-top: 56px; }
+  .team-group:first-of-type { margin-top: 0; }
+  .team-group-title { color: var(--kings-red); margin: 0 0 20px; }
+  .team-count { color: var(--ink-faint); }
+  .team { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  @media (max-width: 960px) { .team { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (max-width: 600px) { .team { grid-template-columns: minmax(0, 1fr); } }
+  .member { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); display: flex; flex-direction: column; }
+  .member-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--seam); background: var(--void); }
+  .member-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
+  .member-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,0) 70%, rgba(15,14,14,.9) 100%); pointer-events: none; }
+  .avatar-empty { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 28px; color: var(--ink-faint); }
+  .joined { position: absolute; left: 0; top: 0; margin: 0; z-index: 2; background: var(--kings-red); color: #fff; padding: 8px 14px 9px 12px; display: flex; flex-direction: column; gap: 3px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
+  .joined .label { font-size: 10px; color: #fff; }
+  .joined-v { font-family: var(--display); font-weight: 900; font-stretch: 125%; font-size: 19px; line-height: 1; text-transform: uppercase; }
+  .member-body { padding: 22px 24px 24px; }
+  .member-name { font-family: var(--display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 20px; line-height: 1.1; margin: 0; }
+  .member-role { color: var(--kings-red); margin: 12px 0 0; }
+  .member-course { margin: 8px 0 0; color: var(--ink-muted); font-size: 14px; }
+  .member-bio { margin: 16px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
+  .member-link { display: inline-block; margin-top: 16px; }
+  .team-panel { margin-top: 56px; }
   .panel { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); padding: clamp(24px, 4vw, 48px); max-width: 720px; clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .panel .heading { margin: 16px 0 24px; }
 

@@ -28,8 +28,11 @@ const team = defineCollection({
     name: z.string(),
     role: z.string(),
     project: z.enum(['ERC', 'LUN', 'MCX', 'GEN']),
+    team: z.string().optional(),        // sub-team, e.g. Mechatronics; "Leads" for project leads
     course: z.string().optional(),
-    photo: z.string().optional(),       // path under public/, e.g. /images/team/jane.jpg
+    joined: z.string().optional(),      // application cycle, e.g. "Nov 25"
+    bio: z.string().optional(),
+    photo: z.string().optional(),       // path under public/, e.g. /images/team/jane.jpg (4:3, B&W)
     linkedin: z.string().url().optional(),
     order: z.number().default(100),
   }),
