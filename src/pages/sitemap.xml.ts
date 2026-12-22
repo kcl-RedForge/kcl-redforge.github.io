@@ -2,7 +2,7 @@ import type { APIRoute } from 'astro';
 import { url } from '../lib/url';
 
 // Add a line here when the site gets a new page.
-const pages = ['', 'team/'];
+const pages = ['', 'projects/', 'team/', 'sponsors/'];
 
 export const GET: APIRoute = ({ site }) =>
   new Response(

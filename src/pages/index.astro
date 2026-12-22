@@ -2,19 +2,17 @@
 import { getCollection, getEntry, render } from 'astro:content';
 import Base from '../layouts/Base.astro';
 import Mark from '../components/Mark.astro';
-import Crosshair from '../components/Crosshair.astro';
+import Film from '../components/Film.astro';
+import ProjectCards from '../components/ProjectCards.astro';
 import SectionHead from '../components/SectionHead.astro';
+import SponsorList from '../components/SponsorList.astro';
 import site from '../data/site.json';
 import faq from '../data/faq.json';
-import sponsorship from '../data/sponsorship.json';
 import { url } from '../lib/url';
 
 const byOrder = (a: any, b: any) => a.data.order - b.data.order;
-const projects = (await getCollection('projects')).sort(byOrder);
 const team = (await getCollection('team')).sort(byOrder);
-const sponsors = (await getCollection('sponsors')).sort(byOrder);
 
-const projectsRendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
 const section = async (id: string) => {
   const e = await getEntry('sections', id);
   if (!e) throw new Error(`Missing src/content/sections/${id}.md`);
@@ -26,7 +24,6 @@ const sponsorText = await section('sponsors');
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL%20RedForge`;
-const fig = (i: number) => String(i + 1).padStart(2, '0');
 ---
 <Base>
   <!-- HERO: what RedForge is, the team, who backs us, how to partner -->
@@ -73,30 +70,9 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   <section class="section film-section" id="film" aria-labelledby="film-title">
     <div class="wrap">
       <SectionHead index="01" kicker="Film" title="Our mission" id="film-title" />
-      <div class="film" id="film-box">
-        <video id="film-video" playsinline preload="none" poster={url('film/redforge-film-poster.jpg')}
-          data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
-        <button class="film-play" id="film-play" type="button" data-goatcounter-click="film-play" aria-label="Play · Sound on, RedForge film">
-          <span class="film-play-icon" aria-hidden="true"></span>
-          <span class="label">Play · Sound on</span>
-        </button>
-      </div>
+      <Film />
     </div>
   </section>
-  <script is:inline>
-    (function () {
-      var box = document.getElementById('film-box');
-      var v = document.getElementById('film-video');
-      var btn = document.getElementById('film-play');
-      btn.addEventListener('click', function () {
-        if (!v.src) v.src = window.matchMedia('(max-width: 900px)').matches ? v.dataset.sd : v.dataset.hd;
-        v.muted = false; v.controls = true;
-        box.classList.add('playing');
-        v.play().catch(function () {});
-      });
-      v.addEventListener('ended', function () { box.classList.remove('playing'); v.controls = false; v.load(); });
-    })();
-  </script>
 
   <!-- 02 ABOUT -->
   <section class="section" aria-labelledby="about-title">
@@ -114,43 +90,11 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 03 PROJECTS -->
+  <!-- 03 PROJECTS: short cards, full write-ups are on /projects/ -->
   <section class="section" id="projects" aria-labelledby="projects-title">
     <div class="wrap">
       <SectionHead index="03" kicker="Projects" title="Two competitions" id="projects-title" />
-      <div class="projects">
-        {projectsRendered.map((p, i) => (
-          <article class="project" id={p.data.code.toLowerCase()}>
-            <p class:list={['label', 'code', { hot: i === 0 }]}>{p.data.code}</p>
-            <div class="project-main">
-              <h3 class="title project-name">{p.data.name}</h3>
-              <p class="project-summary">{p.data.summary}</p>
-              <div class="prose project-body"><p.Content /></div>
-              <dl class="meta">
-                <div><dt class="label">Organiser</dt><dd class="data">{p.data.organiser}</dd></div>
-                <div><dt class="label">Arena</dt><dd class="data">{p.data.location}</dd></div>
-              </dl>
-              <ul class="chips" aria-label="Disciplines">
-                {p.data.disciplines.map((d) => <li class="label chip">{d}</li>)}
-              </ul>
-              <a class="link label" href={p.data.website} rel="noopener">Competition site →</a>
-            </div>
-            <div class="project-side">
-              {p.data.image ? (
-                <figure class="figure">
-                  <img src={url(p.data.image)} alt={p.data.imageCaption ?? p.data.name} loading="lazy" width="930" height="621" />
-                  <figcaption class="label">Fig. {fig(i)} · {p.data.imageCaption}</figcaption>
-                </figure>
-              ) : null}
-              <dl class="readouts">
-                {p.data.stats.map((s) => (
-                  <div><dt class="label">{s.label}</dt><dd class="readout">{s.value}</dd></div>
-                ))}
-              </dl>
-            </div>
-          </article>
-        ))}
-      </div>
+      <ProjectCards />
     </div>
   </section>
 
@@ -187,7 +131,7 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
     </div>
   </section>
 
-  <!-- 05 SPONSORS -->
+  <!-- 05 SPONSORS: short version, details are on /sponsors/ -->
   <section class="section" id="sponsors" aria-labelledby="sponsors-title">
     <div class="wrap sponsors">
       <div>
@@ -195,25 +139,13 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
         <div class="prose"><sponsorText.Content /></div>
         <div class="sponsor-cta">
           <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-sponsors">Partner with us <span class="arrow">→</span></a>
-          <p class="contact"><span class="label">Email</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
-          <p class="contact"><span class="label">Or DM</span> <a class="link data" href={site.instagram}>{site.instagramHandle}</a></p>
+          <a class="btn btn-ghost" href={url('sponsors/')}>What sponsors get <span class="arrow">→</span></a>
         </div>
       </div>
-      <ul class="sponsor-list">
-        {sponsors.map((s) => (
-          <li class="sponsor">
-            <p class="label">{s.data.tier}</p>
-            {s.data.website
-              ? <a class="sponsor-name" href={s.data.website}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
-              : <span class="sponsor-name">{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</span>}
-          </li>
-        ))}
-      </ul>
-      <dl class="support">
-        {sponsorship.map((s) => <div><dt class="label">// {s.title}</dt><dd>{s.text}</dd></div>)}
-      </dl>
+      <SponsorList />
     </div>
   </section>
+
   <!-- 06 APPLY -->
   <section class="section apply" id="apply" aria-labelledby="apply-title">
     <div class="grid-bg"></div>
@@ -274,16 +206,6 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .backed-name:hover { color: var(--red-hot); }
   @media (max-width: 640px) { .ro { display: none; } .hero { padding-top: 48px; } .backed-list li + li { padding-left: 0; border-left: 0; } }
 
-  /* Film */
-  .film { position: relative; aspect-ratio: 16 / 9; background: #000; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
-  .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
-  .film.playing video { object-fit: contain; }
-  .film-play { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: linear-gradient(rgba(5,5,5,.1), rgba(5,5,5,.45)); border: 0; cursor: pointer; color: var(--ink); }
-  .film-play .label { color: var(--ink); }
-  .film-play-icon { width: 88px; height: 88px; background: var(--kings-red); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); position: relative; transition: background-color .15s ease; }
-  .film-play-icon::after { content: ""; position: absolute; left: 36px; top: 28px; border-left: 22px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
-  .film-play:hover .film-play-icon, .film-play:focus-visible .film-play-icon { background: var(--red-hot); }
-  .film.playing .film-play { display: none; }
 
   /* About */
   .about { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-5) clamp(48px, 8vw, 120px); align-items: end; }
@@ -294,34 +216,6 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   .stat small { font-family: var(--mono); font-size: 14px; font-weight: 500; letter-spacing: .14em; color: var(--ink-muted); margin-left: 6px; text-transform: uppercase; }
   @media (max-width: 860px) { .about { grid-template-columns: 1fr; } }
 
-  /* Projects */
-  .project { display: grid; grid-template-columns: 96px minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-4) clamp(24px, 4vw, 56px); padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--seam); }
-  .project:last-child { border-bottom: 1px solid var(--seam); }
-  .code { font-size: 20px; margin: 4px 0 0; }
-  .project-name { font-size: clamp(26px, 3.4vw, 38px); }
-  .project-summary { margin: 14px 0 20px; font-size: 19px; line-height: 1.4; font-weight: 600; color: var(--ink); max-width: 40ch; }
-  .project-body :global(p) { color: var(--ink-muted); }
-  .meta { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 24px 0 0; }
-  .meta dd { margin: 6px 0 0; }
-  .chips { list-style: none; padding: 0; margin: 24px 0; display: flex; flex-wrap: wrap; gap: 8px; }
-  .chip { padding: 8px 10px; box-shadow: inset 0 0 0 1px var(--seam); color: var(--ink-soft); font-size: 11px; }
-  .figure { margin: 0 0 var(--space-4); }
-  .figure img { width: 100%; height: auto; box-shadow: 0 0 0 1px var(--seam); }
-  .figure figcaption { margin-top: 10px; }
-  .readouts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--seam); }
-  .readouts > div { padding: 16px 0; }
-  .readouts > div + div { padding-left: 20px; border-left: 1px solid var(--seam); }
-  .readouts dd { margin: 10px 0 0; }
-  .readout { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 26px; line-height: 1; text-transform: uppercase; }
-  @media (max-width: 960px) {
-    .project { grid-template-columns: 64px minmax(0, 1fr); }
-    .project-side { grid-column: 2; }
-  }
-  @media (max-width: 560px) {
-    .project { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-    .project-side { grid-column: 1; margin-top: 12px; }
-    .code { font-size: 14px; }
-  }
 
   /* Team */
   .team-group-title { color: var(--kings-red); margin: 0; }
@@ -366,16 +260,5 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
   /* Sponsors */
   .sponsors { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-5) clamp(48px, 8vw, 120px); align-items: start; }
   .sponsor-cta { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
-  .contact { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-  .support { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); border-top: 1px solid var(--seam); }
-  .support > div { padding: 24px 0; }
-  .support dd { margin: 12px 0 0; color: var(--ink-soft); }
-  @media (max-width: 860px) { .support { grid-template-columns: minmax(0, 1fr); } .support > div + div { border-top: 1px solid var(--seam); } }
-  .sponsor-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--seam); }
-  .sponsor { padding: 24px 0; border-bottom: 1px solid var(--seam); }
-  .sponsor .label { margin: 0 0 12px; }
-  .sponsor-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: clamp(22px, 2.6vw, 30px); text-transform: uppercase; text-decoration: none; color: var(--ink); }
-  a.sponsor-name:hover { color: var(--red-hot); }
-  .sponsor-name img { max-height: 48px; width: auto; }
   @media (max-width: 860px) { .sponsors { grid-template-columns: 1fr; } }
 </style>

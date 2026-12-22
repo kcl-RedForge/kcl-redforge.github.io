@@ -1,0 +1,51 @@
+---
+import { getEntry, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import ProjectCards from '../components/ProjectCards.astro';
+import SectionHead from '../components/SectionHead.astro';
+import SponsorList from '../components/SponsorList.astro';
+import site from '../data/site.json';
+import sponsorship from '../data/sponsorship.json';
+
+const entry = await getEntry('sections', 'sponsors');
+if (!entry) throw new Error('Missing src/content/sections/sponsors.md');
+const sponsorText = { title: entry.data.title, Content: (await render(entry)).Content };
+const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL%20RedForge`;
+---
+<Base title="Sponsors · KCL RedForge" description="Sponsor KCL RedForge, the King's College London student team building a Mars rover and a lunar robot: what support pays for and what sponsors get.">
+  <section class="section sponsors-page" aria-labelledby="sponsors-title">
+    <div class="wrap sponsors">
+      <div>
+        <SectionHead index="RF" kicker="Sponsors" title={sponsorText.title} id="sponsors-title" as="h1" />
+        <div class="prose"><sponsorText.Content /></div>
+        <div class="sponsor-cta">
+          <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-sponsors-page">Partner with us <span class="arrow">→</span></a>
+          <p class="contact"><span class="label">Email</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
+          <p class="contact"><span class="label">Or DM</span> <a class="link data" href={site.instagram}>{site.instagramHandle}</a></p>
+        </div>
+      </div>
+      <SponsorList />
+      <dl class="support">
+        {sponsorship.map((s) => <div><dt class="label">// {s.title}</dt><dd>{s.text}</dd></div>)}
+      </dl>
+    </div>
+    <div class="wrap backing">
+      <h2 class="label">// What you would be supporting</h2>
+      <ProjectCards />
+    </div>
+  </section>
+</Base>
+
+<style>
+  .sponsors-page { padding-top: clamp(48px, 7vw, 96px); }
+  .backing { margin-top: clamp(48px, 7vw, 88px); }
+  .backing h2 { margin: 0 0 24px; }
+  .sponsors { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-5) clamp(48px, 8vw, 120px); align-items: start; }
+  .sponsor-cta { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
+  .contact { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
+  .support { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); border-top: 1px solid var(--seam); }
+  .support > div { padding: 24px 0; }
+  .support dd { margin: 12px 0 0; color: var(--ink-soft); }
+  @media (max-width: 860px) { .support { grid-template-columns: minmax(0, 1fr); } .support > div + div { border-top: 1px solid var(--seam); } }
+  @media (max-width: 860px) { .sponsors { grid-template-columns: 1fr; } }
+</style>

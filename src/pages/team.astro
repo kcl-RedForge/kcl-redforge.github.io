@@ -17,7 +17,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
 <Base title="The team · KCL RedForge" description="Meet the KCL RedForge team building a Mars rover for the European Rover Challenge 2027 and a lunar robot for UK Lunabotics 2027.">
   <section class="section team-page" aria-labelledby="team-title">
     <div class="wrap">
-      <SectionHead index="RF" kicker="Team" title="The team" id="team-title" />
+      <SectionHead index="RF" kicker="Team" title="The team" id="team-title" as="h1" />
       {team.length > 0 && groups.map((g) => (
         <div class="team-group">
           <p class="label team-group-title">// {g.title} <span class="team-count">· {g.members.length}</span></p>
