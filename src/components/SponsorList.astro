@@ -5,7 +5,7 @@ const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.order -
 ---
 <ul class="sponsor-list">
   {sponsors.map((s) => (
-    <li class="sponsor">
+    <li class="sponsor" id={`sponsor-${s.id}`}>
       <p class="label">{s.data.tier}</p>
       {s.data.website
         ? <a class="sponsor-name" href={s.data.website}>{s.data.logo ? <img src={url(s.data.logo)} alt={s.data.name} /> : s.data.name}</a>
@@ -17,6 +17,10 @@ const sponsors = (await getCollection('sponsors')).sort((a, b) => a.data.order -
   .sponsor-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--seam); }
   .sponsor { padding: 24px 0; border-bottom: 1px solid var(--seam); }
   .sponsor .label { margin: 0 0 12px; }
+  /* Opened from the sponsor's hardware in the team photo. */
+  .sponsor { scroll-margin-top: 140px; }
+  .sponsor:target { margin-inline: -16px; padding-inline: 16px; background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--kings-red); }
+  .sponsor:target .label { color: var(--red-hot); }
   .sponsor-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: clamp(22px, 2.6vw, 30px); text-transform: uppercase; text-decoration: none; color: var(--ink); }
   a.sponsor-name:hover { color: var(--red-hot); }
   .sponsor-name img { max-height: 48px; width: auto; }
