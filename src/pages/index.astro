@@ -168,12 +168,12 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
         ? <a class="btn btn-red btn-lg" href={site.applyUrl} data-goatcounter-click="apply-section">Apply to RedForge <span class="arrow">→</span></a>
         : <a class="btn btn-ghost btn-lg" href={site.instagram}>Follow {site.instagramHandle} for the next round</a>}
       {site.applicationsOpen && (
-        <div class="faq">
-          <h3 class="label">// Before you apply</h3>
+        <details class="faq">
+          <summary class="label">// Before you apply <span class="faq-count">· {faq.length} questions</span><span class="faq-toggle" aria-hidden="true">+</span></summary>
           <dl>
             {faq.map((f) => <div><dt class="heading">{f.q}</dt><dd>{f.a}</dd></div>)}
           </dl>
-        </div>
+        </details>
       )}
     </div>
   </section>
@@ -254,7 +254,13 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
   .title.small { font-size: clamp(20px, 3vw, 34px); }
   @media (max-width: 560px) { .apply-grid { grid-template-columns: 1fr 1fr; } }
   .faq { margin-top: clamp(64px, 8vw, 104px); }
-  .faq h3 { margin: 0 0 24px; }
+  .faq summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 8px; padding: 18px 0; border-top: 1px solid var(--seam); border-bottom: 1px solid var(--seam); }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary:hover { color: var(--ink); }
+  .faq-count { color: var(--ink-faint); }
+  .faq-toggle { margin-left: auto; font-size: 20px; line-height: 1; color: var(--kings-red); transition: transform .2s; }
+  .faq[open] .faq-toggle { transform: rotate(45deg); }
+  .faq[open] summary { border-bottom: 0; }
   .faq dl { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: clamp(32px, 6vw, 80px); border-bottom: 1px solid var(--seam); }
   .faq dl > div { padding: 24px 0; border-top: 1px solid var(--seam); }
   .faq dd { margin: 10px 0 0; color: var(--ink-soft); max-width: 58ch; }

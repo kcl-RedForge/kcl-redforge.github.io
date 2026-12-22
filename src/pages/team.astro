@@ -8,7 +8,7 @@ import { url } from '../lib/url';
 const byOrder = (a: any, b: any) => a.data.order - b.data.order;
 const team = (await getCollection('team')).sort(byOrder);
 const groups = [
-  { title: 'Leads', members: team.filter((m) => m.data.team === 'Leads') },
+  { title: 'Leaders', members: team.filter((m) => m.data.team === 'Leads') },
   { title: 'ERC 2027 · European Rover Challenge', members: team.filter((m) => m.data.project === 'ERC' && m.data.team !== 'Leads') },
   { title: 'Lunabotics 2027 · UK Lunabotics', members: team.filter((m) => m.data.project === 'LUN' && m.data.team !== 'Leads') },
 ].filter((g) => g.members.length > 0);
