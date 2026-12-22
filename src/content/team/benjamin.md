@@ -1,6 +1,7 @@
 ---
 name: "Benjamin Thelen"
-role: "ERC Lead · Lunabotics Co-Lead"
+role: "Leader of RedForge"
+roleNote: "ERC Lead · Lunabotics Co-Lead"
 project: GEN
 team: "Leads"
 course: "BSc Physics, Year 2"

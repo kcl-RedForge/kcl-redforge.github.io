@@ -24,6 +24,9 @@ const sponsorText = await section('sponsors');
 
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL%20RedForge`;
+// Gallery photos: true = colour (public/images/team/colour/<id>.jpg), false = B&W.
+const galleryColour = true;
+const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.replace('/images/team/', '/images/team/colour/') : p;
 ---
 <Base>
   <!-- HERO: what RedForge is, the team, who backs us, how to partner -->
@@ -113,7 +116,7 @@ const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL
               <a href={url(`team/#${m.id}`)} class="g-link">
                 <div class="g-photo">
                   {m.data.photo
-                    ? <img src={url(m.data.photo)} alt="" loading="lazy" width="800" height="600" />
+                    ? <img src={url(galleryPhoto(m.data.photo))} alt="" loading="lazy" width="800" height="600" class:list={[{ bw: !galleryColour }]} />
                     : <span class="avatar-empty label" aria-hidden="true">{initials(m.data.name)}</span>}
                 </div>
                 <p class="g-name">{m.data.name}</p>
@@ -227,8 +230,9 @@ const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL
   .g-link { display: block; text-decoration: none; color: inherit; background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); }
   .g-link:hover { box-shadow: inset 0 0 0 1px var(--kings-red); }
   .g-photo { aspect-ratio: 4 / 3; overflow: hidden; background: var(--void); border-bottom: 1px solid var(--seam); }
-  .g-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); transition: filter .2s; }
-  .g-link:hover .g-photo img { filter: grayscale(0); }
+  .g-photo img { width: 100%; height: 100%; object-fit: cover; display: block; transition: filter .2s; }
+  .g-photo img.bw { filter: grayscale(1); }
+  .g-link:hover .g-photo img.bw { filter: grayscale(0); }
   .avatar-empty { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 28px; color: var(--ink-faint); }
   .g-name { font-family: var(--display); font-weight: 900; font-stretch: 125%; text-transform: uppercase; font-size: 15px; line-height: 1.15; margin: 0; padding: 14px 16px 0; }
   .g-role { color: var(--ink-muted); margin: 6px 0 0; padding: 0 16px 16px; font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
