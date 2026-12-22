@@ -12,6 +12,9 @@ const groups = [
   { title: 'ERC 2027 · European Rover Challenge', members: team.filter((m) => m.data.project === 'ERC' && m.data.team !== 'Leads') },
   { title: 'Lunabotics 2027 · UK Lunabotics', members: team.filter((m) => m.data.project === 'LUN' && m.data.team !== 'Leads') },
 ].filter((g) => g.members.length > 0);
+// Card photos: true = colour (public/images/team/colour/<id>.jpg), false = B&W.
+const cardColour = true;
+const cardPhoto = (p: string) => cardColour && p.endsWith('.jpg') ? p.replace('/images/team/', '/images/team/colour/') : p;
 const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join('').toUpperCase();
 ---
 <Base title="The team · KCL RedForge" description="Meet the KCL RedForge team building a Mars rover for the European Rover Challenge 2027 and a lunar robot for UK Lunabotics 2027.">
@@ -26,7 +29,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
               <li class="member" id={m.id}>
                 <div class="member-photo">
                   {m.data.photo
-                    ? <img src={url(m.data.photo)} alt={m.data.name} loading="lazy" width="800" height="600" />
+                    ? <img src={url(cardPhoto(m.data.photo))} alt={m.data.name} loading="lazy" width="800" height="600" class:list={[{ bw: !cardColour }]} />
                     : <span class="avatar-empty label" aria-hidden="true">{initials(m.data.name)}</span>}
                   {m.data.joined && <p class="joined"><span class="label">Joined</span><span class="joined-v">{m.data.joined.replace(/ (\d\d)$/, ' \u2019$1')}</span></p>}
                 </div>
@@ -64,7 +67,8 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
   @media (max-width: 600px) { .team { grid-template-columns: minmax(0, 1fr); } }
   .member { background: var(--void-raised); box-shadow: inset 0 0 0 1px var(--seam); display: flex; flex-direction: column; }
   .member-photo { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-bottom: 1px solid var(--seam); background: var(--void); }
-  .member-photo img { width: 100%; height: 100%; object-fit: cover; display: block; filter: grayscale(1); }
+  .member-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .member-photo img.bw { filter: grayscale(1); }
   .member-photo::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5,5,5,0) 70%, rgba(15,14,14,.9) 100%); pointer-events: none; }
   .avatar-empty { display: flex; width: 100%; height: 100%; align-items: center; justify-content: center; font-size: 28px; color: var(--ink-faint); }
   .joined { position: absolute; left: 0; top: 0; margin: 0; z-index: 2; background: var(--kings-red); color: #fff; padding: 8px 14px 9px 12px; display: flex; flex-direction: column; gap: 3px; clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 0 100%); }
