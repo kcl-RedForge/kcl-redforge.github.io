@@ -8,12 +8,14 @@ website: https://uklunabotics.co.uk
 disciplines: [Digging mechanism, Drivetrain, Electronics, Autonomy]
 stats:
   - { value: "80 kg", label: "Robot mass limit" }
-  - { value: "July", label: "Finals" }
+  - { value: "July 2027", label: "Finals" }
 image: /images/moon.webp
 imageCaption: "The Moon, NASA Lunar Reconnaissance Orbiter imagery"
 order: 2
 ---
 
-A year-long challenge, modelled on NASA's Lunabotics, to build a robot that works on the Moon. In a simulated lunar arena the robot must cross boulders and craters, dig lunar soil and build a protective berm, with extra points for doing it autonomously.
+A year-long challenge, modelled on NASA's Lunabotics, to build a robot that works on the Moon. In a simulated lunar arena the robot must cross boulders and craters, dig lunar soil and build a protective berm.
+
+Each run lasts 20 minutes, and only material inside a 1.5 by 0.9 metre target area counts. Digging, driving and dumping with nobody at the controls earns 450 points.
 
 Sub-teams own whole subsystems: the digging mechanism, drivetrain, electronics or autonomy software.
