@@ -1,15 +1,21 @@
 ---
-// Team photo with clickable faces. Positions are in src/data/team-photo.json, as percentages of the photo.
-// "member" is a file name in src/content/team (e.g. "mansi"). Faces with no member, or a member without a card, get no link.
+// Team photo where every person turns red on hover and opens their Team card. Data: src/data/team-photo.json.
+// "x, y, w, h" is the face as percentages of the photo; "outline" is the whole visible body in a 2000 x 1125 grid,
+// written by tools/team-photo-outlines.py. "member" is a file name in src/content/team (e.g. "mansi").
+// Someone without a card yet needs a "name": they turn red and show it, and get a link once the card exists.
 import { getCollection } from 'astro:content';
 import site from '../data/site.json';
-import faces from '../data/team-photo.json';
+import photo from '../data/team-photo.json';
 import { url } from '../lib/url';
 
-const names = new Map((await getCollection('team')).map((m) => [m.id, m.data.name]));
-const people = (faces as { x: number; y: number; w: number; h: number; member: string | null }[])
-  .filter((f) => f.member && names.has(f.member))
-  .map((f) => ({ ...f, name: names.get(f.member!), href: url(`team/#${f.member}`) }));
+const cards = new Map((await getCollection('team')).map((m) => [m.id, m.data.name]));
+const people = (photo as { x: number; y: number; h: number; member: string; name?: string; outline: string }[])
+  .map((p) => ({
+    ...p,
+    name: cards.get(p.member) ?? p.name,
+    href: cards.has(p.member) ? url(`team/#${p.member}`) : undefined,
+  }))
+  .filter((p) => p.name);
 ---
 <figure class="hero-photo">
   <div class="photo" id="team-photo">
@@ -17,43 +23,66 @@ const people = (faces as { x: number; y: number; w: number; h: number; member: s
       <source type="image/webp" srcset={`${url('images/team-2026-1200.webp')} 1200w, ${url('images/team-2026-2400.webp')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" />
       <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" width="2400" height="1350" fetchpriority="high" />
     </picture>
-    {people.map((p) => (
-      <a class="face" href={p.href} aria-label={p.name} data-name={p.name}
-        style={`left:${(p.x - p.w / 2).toFixed(2)}%;top:${(p.y - p.h / 2).toFixed(2)}%;width:${p.w}%;height:${p.h}%`}><span class="label face-name" aria-hidden="true">{p.name}</span></a>
-    ))}
+    <svg class="people" viewBox="0 0 2000 1125" role="group" aria-label="People in the photo">
+      {people.map((p) => {
+        const data = { 'data-name': p.name, 'data-x': p.x, 'data-y': p.y, 'data-top': +(p.y - p.h / 2).toFixed(2) };
+        return p.href
+          ? <a class="person" href={p.href} aria-label={p.name} {...data}><path d={p.outline} /></a>
+          : <g class="person" tabindex="0" role="img" aria-label={p.name} {...data}><path d={p.outline} /></g>;
+      })}
+    </svg>
+    <span class="label person-name" id="team-photo-name" aria-hidden="true"></span>
   </div>
   <figcaption class="label">
     // The {site.season} team at KCL Electronics{' '}
     {people.length > 0 && <>
-      <span class="hint hint-hover">· Click a face to see their profile</span>
-      <span class="hint hint-touch">· Tap a face to see their profile</span>
+      <span class="hint hint-hover">· Click a person to see their profile</span>
+      <span class="hint hint-touch">· Tap a person to see their profile</span>
     </>}
   </figcaption>
   {people.length > 0 && <a class="btn btn-ghost picked" id="team-photo-picked" hidden><span></span> <span class="arrow">→</span></a>}
 </figure>
 
 {people.length > 0 && <script is:inline>
-  // Touch screens: faces are too small and close together to tap exactly, so a tap picks the nearest
-  // face, turns it red and shows a button with the name. The button opens the profile.
+  // Shows the name above whoever is hovered or focused. On touch screens a tap turns the person red
+  // and shows a button that opens the profile; a tap that just misses picks the nearest face.
   (function () {
     var photo = document.getElementById('team-photo');
+    var label = document.getElementById('team-photo-name');
     var button = document.getElementById('team-photo-picked');
-    var faces = [].slice.call(photo.querySelectorAll('.face'));
+    var people = [].slice.call(photo.querySelectorAll('.person'));
     var touch = false;
+    function showName(person) {
+      label.classList.toggle('on', !!person);
+      if (!person) return;
+      label.textContent = person.dataset.name;
+      label.style.left = person.dataset.x + '%';
+      label.style.bottom = 100 - person.dataset.top + '%';
+    }
+    function nearest(e) {
+      var r = photo.getBoundingClientRect(), best = null, bestDistance = 40;
+      people.forEach(function (p) {
+        var d = Math.hypot(r.left + r.width * p.dataset.x / 100 - e.clientX, r.top + r.height * p.dataset.y / 100 - e.clientY);
+        if (d < bestDistance) { best = p; bestDistance = d; }
+      });
+      return best;
+    }
+    people.forEach(function (p) {
+      p.addEventListener('pointerenter', function (e) { if (e.pointerType !== 'touch') showName(p); });
+      p.addEventListener('pointerleave', function (e) { if (e.pointerType !== 'touch') showName(null); });
+      p.addEventListener('focus', function () { if (p.matches(':focus-visible')) showName(p); });
+      p.addEventListener('blur', function () { showName(null); });
+    });
     photo.addEventListener('pointerdown', function (e) { touch = e.pointerType === 'touch'; });
     photo.addEventListener('click', function (e) {
       if (!touch || e.detail === 0) return;
       e.preventDefault();
-      var best = null, bestDistance = Infinity;
-      faces.forEach(function (f) {
-        var r = f.getBoundingClientRect();
-        var d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY);
-        if (d < bestDistance) { best = f; bestDistance = d; }
-      });
-      if (bestDistance > 40) best = null;
-      faces.forEach(function (f) { f.classList.toggle('active', f === best); });
-      button.hidden = !best;
-      if (best) { button.href = best.href; button.firstElementChild.textContent = best.dataset.name; }
+      var picked = e.target.closest('.person') || nearest(e);
+      var href = picked && picked.getAttribute('href');
+      people.forEach(function (p) { p.classList.toggle('active', p === picked); });
+      showName(href ? null : picked); // the button already has the name
+      button.hidden = !href;
+      if (href) { button.href = href; button.firstElementChild.textContent = picked.dataset.name; }
     });
   })();
 </script>}
@@ -63,18 +92,18 @@ const people = (faces as { x: number; y: number; w: number; h: number; member: s
   .photo { position: relative; }
   .hero-photo img { display: block; width: 100%; height: auto; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
   .hero-photo figcaption { margin-top: 12px; }
-  /* No transform or z-index on .face: either would stop the red from blending with the photo. */
-  .face { position: absolute; border-radius: 50%; -webkit-tap-highlight-color: transparent; }
-  .face::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--red-hot); mix-blend-mode: multiply; opacity: 0; transition: opacity .15s ease; }
-  .face:focus-visible { outline: 2px solid var(--red-hot); outline-offset: 2px; }
-  .face:focus-visible::before, .face.active::before { opacity: 1; }
-  .face-name { position: absolute; left: 50%; bottom: calc(100% + 8px); transform: translateX(-50%); padding: 8px 10px; background: var(--kings-red); color: #fff; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
-  .face:focus-visible .face-name { opacity: 1; }
+  /* The blend is on the whole svg: an svg is its own layer, so blending a path inside it would not reach the photo. */
+  .people { position: absolute; inset: 0; width: 100%; height: 100%; mix-blend-mode: multiply; pointer-events: none; }
+  .person { pointer-events: auto; outline: none; -webkit-tap-highlight-color: transparent; }
+  .person path { fill: var(--red-hot); fill-rule: evenodd; opacity: 0; transition: opacity .15s ease; }
+  .person:focus-visible path, .person.active path { opacity: 1; }
+  .person-name { position: absolute; transform: translateX(-50%); margin-bottom: 8px; padding: 8px 10px; background: var(--kings-red); color: #fff; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .15s ease; }
+  .person-name.on { opacity: 1; }
   .hint-touch { display: none; }
   .picked { margin-top: 16px; }
   .picked[hidden] { display: none; }
   @media (hover: hover) {
-    .face:hover::before, .face:hover .face-name { opacity: 1; }
+    .person:hover path { opacity: 1; }
   }
   @media (hover: none) { .hint-hover { display: none; } .hint-touch { display: inline; } }
 </style>
