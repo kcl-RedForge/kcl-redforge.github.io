@@ -40,7 +40,7 @@ const hardware = kit.filter((k) => sponsors.has(k.sponsor)).map((k) => {
     </svg>
     <svg class="hardware" viewBox="0 0 2000 1125" role="group" aria-label="Sponsored hardware in the photo">
       {hardware.map((k) => (
-        <a class="spot" href={k.href} aria-label={k.name} data-goatcounter-click={`photo-${k.sponsor}`}
+        <a class="spot" href={k.href} aria-label={k.name} data-goatcounter-click={`photo-${k.sponsor}`} data-goatcounter-title={`Team photo: ${k.name}`}
           data-name={k.name} data-x={k.x} data-y={k.y} data-top={k.top}><path d={k.outline} /></a>
       ))}
     </svg>

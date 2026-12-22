@@ -44,12 +44,13 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
         <h1 id="hero-title" class="title hero-title"><span class="sr-only">KCL </span>RedForge</h1>
         <p class="hero-body">King's College London's elite student engineering team. Every member is chosen through a competitive application. This season we are building a Mars rover for the European Rover Challenge and a lunar robot for UK Lunabotics.</p>
         <div class="hero-ctas">
-          <a class="btn btn-ghost" href={site.applyUrl} data-goatcounter-click="apply-hero">Apply <span class="arrow">→</span></a>
-          <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-hero">Partner with us <span class="arrow">→</span></a>
+          <a class="btn btn-ghost" href={site.applyUrl} data-goatcounter-click="apply-hero" data-goatcounter-title="Apply, top of homepage">Apply <span class="arrow">→</span></a>
+          <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-hero" data-goatcounter-title="Partner with us, top of homepage">Partner with us <span class="arrow">→</span></a>
         </div>
         <div class="hero-ctas hero-ctas-2">
           <a class="btn btn-ghost" href="#film">Watch the film <span class="label btn-meta">0:38</span></a>
         </div>
+        {site.applicationsOpen && site.cycleCloses && <p class="hero-mail hero-deadline"><span class="label">Application cycle closes</span> <a class="link data" href="#apply">{site.cycleCloses}</a></p>}
         <p class="hero-mail"><span class="label">Partnerships</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
       </div>
       <TeamPhoto />
@@ -81,7 +82,7 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
       </div>
       <dl class="stats">
         <div><dt class="label">KCL Electronics makers</dt><dd class="stat">140+</dd></div>
-        <div><dt class="label">RedForge members</dt><dd class="stat">27</dd></div>
+        <div><dt class="label">RedForge members</dt><dd class="stat">{team.length}</dd></div>
         <div><dt class="label">Mars rover, up to</dt><dd class="stat">75<small>kg</small></dd></div>
         <div><dt class="label">Lunar robot, up to</dt><dd class="stat">80<small>kg</small></dd></div>
       </dl>
@@ -123,7 +124,7 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
       </div>
       <div class="panel team-panel">
         <p class="label">// Roster {site.season} · <span class="hot">Applications open</span></p>
-        <p class="heading">This application cycle closes on 20 January 2027. Applications stay open all year, and later ones go into the next cycle.</p>
+        <p class="heading">{site.cycleCloses && `This application cycle closes on ${site.cycleCloses}. `}Applications stay open all year{site.cycleCloses && ', and later ones go into the next cycle'}.</p>
         <a class="link label" href="#apply">Apply →</a>
       </div>
     </div>
@@ -136,7 +137,7 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
         <SectionHead index="05" kicker="Sponsors" title={sponsorText.title} id="sponsors-title" />
         <div class="prose"><sponsorText.Content /></div>
         <div class="sponsor-cta">
-          <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-sponsors">Partner with us <span class="arrow">→</span></a>
+          <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-sponsors" data-goatcounter-title="Partner with us, homepage Sponsors section">Partner with us <span class="arrow">→</span></a>
           <a class="btn btn-ghost" href={url('sponsors/')}>What sponsors get <span class="arrow">→</span></a>
         </div>
       </div>
@@ -153,14 +154,17 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
       <h2 class="display apply-display" id="apply-title">
         {site.applicationsOpen ? <>Apply<br /><span class="red">now</span></> : <>Applications<br /><span class="red">closed</span></>}
       </h2>
-      <div class="prose apply-body"><apply.Content /></div>
+      <div class="prose apply-body">
+        <apply.Content />
+        {site.applicationsOpen && <p>{site.cycleCloses && `This application cycle closes on ${site.cycleCloses}, so apply by then to be part of it. `}Applications stay open all year{site.cycleCloses && ', and later ones go into the next cycle'}.</p>}
+      </div>
       <dl class="apply-grid">
         <div><dt class="label">// Who</dt><dd class="title small">First year to PhD</dd></div>
         <div><dt class="label">// Status</dt><dd class="title small">{site.applicationsOpen ? 'Open' : 'Closed'}</dd></div>
         {site.applicationsOpen && site.cycleCloses && <div><dt class="label">// Cycle closes</dt><dd class="title small">{site.cycleCloses}</dd></div>}
       </dl>
       {site.applicationsOpen
-        ? <a class="btn btn-red btn-lg" href={site.applyUrl} data-goatcounter-click="apply-section">Apply to RedForge <span class="arrow">→</span></a>
+        ? <a class="btn btn-red btn-lg" href={site.applyUrl} data-goatcounter-click="apply-section" data-goatcounter-title="Apply, homepage Apply section">Apply to RedForge <span class="arrow">→</span></a>
         : <a class="btn btn-ghost btn-lg" href={site.instagram}>Follow {site.instagramHandle} for the next cycle</a>}
       {site.applicationsOpen && (
         <details class="faq">
@@ -197,15 +201,17 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
   .hero-ctas-2 { margin-top: 12px; }
   .btn-meta { color: var(--ink-muted); letter-spacing: .1em; }
   .hero-mail { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px; }
+  .hero-deadline { margin-top: 28px; }
+  .hero-deadline + .hero-mail { margin-top: 8px; }
   .backed { position: relative; margin-top: clamp(40px, 6vw, 72px); border-top: 1px solid var(--seam); padding: 24px 0 28px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
   .backed > .label { margin: 0; }
   .backed-list { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; align-items: center; gap: 16px clamp(32px, 5vw, 64px); }
   .backed-list li { display: flex; align-items: center; gap: 16px; }
   .backed-list li + li { padding-left: clamp(32px, 5vw, 64px); border-left: 1px solid var(--seam); }
   .backed-amd { height: 26px; width: auto; }
-  .backed-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 20px; text-transform: uppercase; text-decoration: none; color: var(--ink); }
+  .backed-name { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 20px; text-transform: uppercase; text-decoration: none; color: var(--ink); white-space: nowrap; }
   .backed-name:hover { color: var(--red-hot); }
-  @media (max-width: 640px) { .ro { display: none; } .hero { padding-top: 48px; } .backed-list li + li { padding-left: 0; border-left: 0; } }
+  @media (max-width: 640px) { .ro { display: none; } .hero { padding-top: 48px; } .backed-list li + li { padding-left: 0; border-left: 0; } .backed-list li { flex-wrap: wrap; gap: 6px 16px; } }
 
 
   /* About */
