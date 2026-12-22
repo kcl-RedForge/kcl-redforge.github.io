@@ -1,0 +1,37 @@
+---
+// The RedForge film: poster with a play button, plays with sound when tapped. Use once per page.
+import { url } from '../lib/url';
+---
+<div class="film" id="film-box">
+  <video id="film-video" playsinline preload="none" poster={url('film/redforge-film-poster.jpg')}
+    data-hd={url('film/redforge-film.mp4')} data-sd={url('film/redforge-film-720.mp4')}></video>
+  <button class="film-play" id="film-play" type="button" data-goatcounter-click="film-play" aria-label="Play · Sound on, RedForge film">
+    <span class="film-play-icon" aria-hidden="true"></span>
+    <span class="label">Play · Sound on</span>
+  </button>
+</div>
+<script is:inline>
+  (function () {
+    var box = document.getElementById('film-box');
+    var v = document.getElementById('film-video');
+    var btn = document.getElementById('film-play');
+    btn.addEventListener('click', function () {
+      if (!v.src) v.src = window.matchMedia('(max-width: 900px)').matches ? v.dataset.sd : v.dataset.hd;
+      v.muted = false; v.controls = true;
+      box.classList.add('playing');
+      v.play().catch(function () {});
+    });
+    v.addEventListener('ended', function () { box.classList.remove('playing'); v.controls = false; v.load(); });
+  })();
+</script>
+<style>
+  .film { position: relative; aspect-ratio: 16 / 9; background: #000; box-shadow: inset 0 0 0 1px var(--seam); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); }
+  .film video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; background: #000; }
+  .film.playing video { object-fit: contain; }
+  .film-play { position: absolute; inset: 0; width: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; background: linear-gradient(rgba(5,5,5,.1), rgba(5,5,5,.45)); border: 0; cursor: pointer; color: var(--ink); }
+  .film-play .label { color: var(--ink); }
+  .film-play-icon { width: 88px; height: 88px; background: var(--kings-red); clip-path: polygon(0 0, calc(100% - var(--cut)) 0, 100% var(--cut), 100% 100%, 0 100%); position: relative; transition: background-color .15s ease; }
+  .film-play-icon::after { content: ""; position: absolute; left: 36px; top: 28px; border-left: 22px solid #fff; border-top: 16px solid transparent; border-bottom: 16px solid transparent; }
+  .film-play:hover .film-play-icon, .film-play:focus-visible .film-play-icon { background: var(--red-hot); }
+  .film.playing .film-play { display: none; }
+</style>

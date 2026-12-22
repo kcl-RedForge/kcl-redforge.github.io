@@ -1,10 +1,10 @@
 ---
-interface Props { index: string; kicker: string; title: string; id?: string }
-const { index, kicker, title, id } = Astro.props;
+interface Props { index: string; kicker: string; title: string; id?: string; as?: 'h1' | 'h2' }
+const { index, kicker, title, id, as: Heading = 'h2' } = Astro.props;
 ---
 <header class="section-head">
   <p class="label"><span class="hot">// {index}</span> · {kicker}</p>
-  <h2 class="title" id={id}>{title}</h2>
+  <Heading class="title" id={id}>{title}</Heading>
 </header>
 <style>
   .section-head { margin-bottom: var(--space-5); }

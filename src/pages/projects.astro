@@ -1,0 +1,90 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import Film from '../components/Film.astro';
+import SectionHead from '../components/SectionHead.astro';
+import site from '../data/site.json';
+import { url } from '../lib/url';
+
+const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projectsRendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
+const fig = (i: number) => String(i + 1).padStart(2, '0');
+---
+<Base title="Projects · KCL RedForge" description="KCL RedForge is building a Mars rover for the European Rover Challenge and a lunar robot for UK Lunabotics.">
+  <section class="section projects-page" aria-labelledby="projects-title">
+    <div class="wrap">
+      <SectionHead index="RF" kicker="Projects" title="Two competitions" id="projects-title" as="h1" />
+      <Film />
+      <div class="projects">
+        {projectsRendered.map((p, i) => (
+          <article class="project" id={p.data.code.toLowerCase()}>
+            <p class:list={['label', 'code', { hot: i === 0 }]}>{p.data.code}</p>
+            <div class="project-main">
+              <h2 class="title project-name">{p.data.name}</h2>
+              <p class="project-summary">{p.data.summary}</p>
+              <div class="prose project-body"><p.Content /></div>
+              <dl class="meta">
+                <div><dt class="label">Organiser</dt><dd class="data">{p.data.organiser}</dd></div>
+                <div><dt class="label">Arena</dt><dd class="data">{p.data.location}</dd></div>
+              </dl>
+              <ul class="chips" aria-label="Disciplines">
+                {p.data.disciplines.map((d) => <li class="label chip">{d}</li>)}
+              </ul>
+              <a class="link label" href={p.data.website} rel="noopener">Competition site →</a>
+            </div>
+            <div class="project-side">
+              {p.data.image ? (
+                <figure class="figure">
+                  <img src={url(p.data.image)} alt={p.data.imageCaption ?? p.data.name} loading="lazy" width="930" height="621" />
+                  <figcaption class="label">Fig. {fig(i)} · {p.data.imageCaption}</figcaption>
+                </figure>
+              ) : null}
+              <dl class="readouts">
+                {p.data.stats.map((s) => (
+                  <div><dt class="label">{s.label}</dt><dd class="readout">{s.value}</dd></div>
+                ))}
+              </dl>
+            </div>
+          </article>
+        ))}
+      </div>
+      <div class="page-ctas">
+        <a class="btn btn-red" href={site.applyUrl} data-goatcounter-click="apply-projects">Apply <span class="arrow">→</span></a>
+        <a class="btn btn-ghost" href={url('sponsors/')}>Sponsor a robot <span class="arrow">→</span></a>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<style>
+  .projects-page { padding-top: clamp(48px, 7vw, 96px); }
+  .projects { margin-top: clamp(48px, 7vw, 88px); }
+  .page-ctas { margin-top: 48px; display: flex; flex-wrap: wrap; gap: 12px; }
+  .project { scroll-margin-top: 24px; display: grid; grid-template-columns: 96px minmax(0, 1.2fr) minmax(0, 1fr); gap: var(--space-4) clamp(24px, 4vw, 56px); padding: clamp(32px, 5vw, 56px) 0; border-top: 1px solid var(--seam); }
+  .project:last-child { border-bottom: 1px solid var(--seam); }
+  .code { font-size: 20px; margin: 4px 0 0; }
+  .project-name { font-size: clamp(26px, 3.4vw, 38px); }
+  .project-summary { margin: 14px 0 20px; font-size: 19px; line-height: 1.4; font-weight: 600; color: var(--ink); max-width: 40ch; }
+  .project-body :global(p) { color: var(--ink-muted); }
+  .meta { display: flex; flex-wrap: wrap; gap: 12px 40px; margin: 24px 0 0; }
+  .meta dd { margin: 6px 0 0; }
+  .chips { list-style: none; padding: 0; margin: 24px 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .chip { padding: 8px 10px; box-shadow: inset 0 0 0 1px var(--seam); color: var(--ink-soft); font-size: 11px; }
+  .figure { margin: 0 0 var(--space-4); }
+  .figure img { width: 100%; height: auto; box-shadow: 0 0 0 1px var(--seam); }
+  .figure figcaption { margin-top: 10px; }
+  .readouts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 1px solid var(--seam); }
+  .readouts > div { padding: 16px 0; }
+  .readouts > div + div { padding-left: 20px; border-left: 1px solid var(--seam); }
+  .readouts dd { margin: 10px 0 0; }
+  .readout { font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 26px; line-height: 1; text-transform: uppercase; }
+  @media (max-width: 960px) {
+    .project { grid-template-columns: 64px minmax(0, 1fr); }
+    .project-side { grid-column: 2; }
+  }
+  @media (max-width: 560px) {
+    .project { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .project-side { grid-column: 1; margin-top: 12px; }
+    .code { font-size: 14px; }
+  }
+</style>
