@@ -9,8 +9,8 @@ disciplines: [Digging mechanism, Drivetrain, Electronics, Autonomy]
 stats:
   - { value: "80 kg", label: "Robot mass limit" }
   - { value: "July 2027", label: "Finals" }
-image: /images/moon.webp
-imageCaption: "The Moon, NASA Lunar Reconnaissance Orbiter imagery"
+image: /images/lunar-robot.webp
+imageCaption: "Lunar robot concept drawing, December 2026"
 order: 2
 ---
 

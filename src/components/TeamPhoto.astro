@@ -23,12 +23,14 @@ const hardware = kit.filter((k) => sponsors.has(k.sponsor)).map((k) => {
   const { name, tier } = sponsors.get(k.sponsor)!;
   return { ...k, name: `${name} · ${tier}`, href: url(`sponsors/#sponsor-${k.sponsor}`) };
 });
+// lazy: set it where the photo is not at the top of the page.
+const { lazy = false } = Astro.props;
 ---
 <figure class="hero-photo">
   <div class="photo" id="team-photo">
     <picture>
       <source type="image/webp" srcset={`${url('images/team-2026-1200.webp')} 1200w, ${url('images/team-2026-2400.webp')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" />
-      <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" width="2400" height="1350" fetchpriority="high" />
+      <img src={url('images/team-2026-1200.jpg')} srcset={`${url('images/team-2026-1200.jpg')} 1200w, ${url('images/team-2026-2400.jpg')} 2400w`} sizes="(min-width: 1280px) 1240px, 100vw" alt="The RedForge 2026–27 team with our hardware at KCL Electronics" width="2400" height="1350" fetchpriority={lazy ? undefined : 'high'} loading={lazy ? 'lazy' : undefined} />
     </picture>
     <svg class="people" viewBox="0 0 2000 1125" role="group" aria-label="People in the photo">
       {people.map((p) => {
