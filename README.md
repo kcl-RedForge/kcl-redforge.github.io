@@ -46,4 +46,4 @@ npm run dev      # http://localhost:4321
 npm run build    # outputs to dist/
 ```
 
-`node tools/render-images.mjs` regenerates the link preview image (`public/og.png`) and app icons. It needs Playwright.
+`node tools/render-images.mjs` regenerates the link preview pictures (`public/og.jpg`, `public/og-projects.jpg`) and app icons. It needs Playwright.
