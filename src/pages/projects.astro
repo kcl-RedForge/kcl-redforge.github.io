@@ -10,7 +10,7 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 const projectsRendered = await Promise.all(projects.map(async (p) => ({ ...p, Content: (await render(p)).Content })));
 const fig = (i: number) => String(i + 1).padStart(2, '0');
 ---
-<Base title="Projects · KCL RedForge" description="KCL RedForge is building a Mars rover for the European Rover Challenge and a lunar robot for UK Lunabotics.">
+<Base title="Projects · KCL RedForge" description="KCL RedForge is building a Mars rover for the European Rover Challenge and a lunar robot for UK Lunabotics." preview="og-projects.jpg" previewAlt="Drawings of the Mars rover and the lunar robot">
   <section class="section projects-page" aria-labelledby="projects-title">
     <div class="wrap">
       <SectionHead index="RF" kicker="Projects" title="Two competitions" id="projects-title" as="h1" />

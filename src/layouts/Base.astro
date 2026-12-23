@@ -4,13 +4,15 @@ import Lockup from '../components/Lockup.astro';
 import site from '../data/site.json';
 import { url } from '../lib/url';
 
-interface Props { title?: string; description?: string }
+interface Props { title?: string; description?: string; preview?: string; previewAlt?: string }
 const {
   title = "KCL RedForge · King's College London student engineering team",
   description = "KCL RedForge is King's College London's elite student engineering team, building a Mars rover and a lunar robot for the European Rover Challenge and UK Lunabotics.",
+  preview = 'og.jpg', // link preview picture, 1200x630, made by tools/render-images.mjs
+  previewAlt = 'The KCL RedForge team behind a table of rover parts',
 } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site);
-const ogImage = new URL(url('og.png'), Astro.site);
+const ogImage = new URL(url(preview), Astro.site);
 const home = url('');
 const organisation = {
   '@context': 'https://schema.org',
@@ -44,6 +46,7 @@ const organisation = {
   <meta property="og:image" content={ogImage} />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={previewAlt} />
   <meta name="twitter:card" content="summary_large_image" />
   <script is:inline type="application/ld+json" set:html={JSON.stringify(organisation)} />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
