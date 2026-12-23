@@ -9,6 +9,12 @@ disciplines: [Mechanical, Electronics, Embedded software, Autonomy, Radio]
 stats:
   - { value: "124", label: "Teams applied, 2026" }
   - { value: "25", label: "Reached the finals" }
+subteams:
+  - { team: "Mechatronics", builds: "The chassis, suspension and robotic arm" }
+  - { team: "Electronics & Power", builds: "The power system, wiring and electronics" }
+  - { team: "Comms & Navigation", builds: "The radio link and navigation" }
+  - { team: "Drone", builds: "The drone, which has to land without a pilot" }
+  - { team: "Science", builds: "The drill and sampling system, and the search for signs of life" }
 image: /images/rf-01-cad.jpg
 imageCaption: "RF-01 preliminary design, CAD, April 2026"
 order: 1

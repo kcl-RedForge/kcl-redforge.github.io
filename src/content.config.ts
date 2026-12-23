@@ -16,6 +16,7 @@ const projects = defineCollection({
     website: z.string().url(),
     disciplines: z.array(z.string()),
     stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
+    subteams: z.array(z.object({ team: z.string(), builds: z.string() })).default([]), // team = the members' "team" value
     image: z.string().optional(),       // path under public/, e.g. /images/rf-01-cad.jpg
     imageCaption: z.string().optional(),
     order: z.number(),
