@@ -84,6 +84,24 @@ const organisation = {
       </div>
     </div>
   </footer>
+  <script is:inline>
+    // Links to a spot on a page (/#apply, /team/#name): the fonts change heights after the browser has
+    // jumped there. Keep the spot in place while the page settles, until the visitor does anything.
+    (function () {
+      var target = location.hash && document.getElementById(location.hash.slice(1));
+      if (!target || !window.ResizeObserver) return;
+      var events = ['wheel', 'touchstart', 'keydown', 'mousedown'];
+      var jump = function () { target.scrollIntoView({ behavior: 'instant' }); };
+      var watcher = new ResizeObserver(jump);
+      var stop = function () {
+        watcher.disconnect();
+        events.forEach(function (e) { removeEventListener(e, stop); });
+      };
+      events.forEach(function (e) { addEventListener(e, stop, { passive: true }); });
+      watcher.observe(document.body);
+      addEventListener('load', function () { jump(); setTimeout(stop, 3000); });
+    })();
+  </script>
   <!-- GoatCounter: cookie-free visitor counts, dashboard at https://kclredforge.goatcounter.com -->
   <script is:inline data-goatcounter="https://kclredforge.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
