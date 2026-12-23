@@ -1,14 +1,19 @@
-[
-  {
-    "title": "What it pays for",
-    "text": "Building and testing the two robots: components, manufacturing and transporting the equipment to competitions."
-  },
-  {
-    "title": "How you can help",
-    "text": "Funding or in-kind support such as parts, tools, software and manufacturing. Sponsors can back one robot or both."
-  },
-  {
-    "title": "What you get",
-    "text": "Your logo on this website and a thank-you on our Instagram."
-  }
-]
+{
+  "benefits": [
+    { "title": "Logo placement", "text": "Your logo on this website and on the rover." },
+    { "title": "Your openings", "text": "We share your internships and graduate jobs with every member." },
+    { "title": "CV book", "text": "The CVs of members who have agreed to share them." },
+    { "title": "Thank-you post", "text": "A thank-you to your company on our Instagram." },
+    { "title": "Test day", "text": "An invitation to see the rover run and meet the team." },
+    { "title": "Season report", "text": "What we built and how it performed, after the competitions." }
+  ],
+  "support": [
+    { "title": "What it pays for", "text": "Building and testing the two robots: components, manufacturing and transporting the equipment to competitions." },
+    { "title": "How you can help", "text": "Funding is what we need most right now. Parts, tools, software and manufacturing help too. You can back one robot or both." }
+  ],
+  "steps": [
+    { "title": "Email us", "text": "Ask us anything or suggest a time for a call. We send you the costs and sponsor levels." },
+    { "title": "Sign a short agreement", "text": "King’s College London Students’ Union checks it before both sides sign." },
+    { "title": "Pay by invoice", "text": "The Students’ Union sends the invoice. Your logo and announcement follow." }
+  ]
+}
