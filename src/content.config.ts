@@ -8,7 +8,7 @@ const md = (dir: string) => glob({ pattern: '**/[^_]*.md', base: `./src/content/
 const projects = defineCollection({
   loader: md('projects'),
   schema: z.object({
-    code: z.string(),             // ERC, LUN, MCX
+    code: z.string(),             // ERC, LUN
     name: z.string(),
     summary: z.string(),          // one line, shown under the name
     organiser: z.string(),
