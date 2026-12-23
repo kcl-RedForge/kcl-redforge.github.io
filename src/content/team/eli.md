@@ -6,7 +6,7 @@ team: "Electronics & Power"
 course: "BSc Physics with Theoretical Physics, Year 2"
 joined: "Nov 26"
 photo: /images/team/eli.jpg
-bio: "I'm fascinated by the gap between what physics allows and what engineering can achieve. I want to help close that gap through quantum computing and robotics. My team and I presented our work comparing quantum and classical AI for nuclear fusion. I now work on the electronics powering RedForge's Mars rover and serve as Vice President of KCL's Quantum Mechanics Society. Previously, I played semi-professional football for 13 years and was selected for the Netherlands U16 squad."
+bio: "I'm fascinated by how quantum computing and robotics can bridge the gap between what physics allows and engineering achieves. My team and I presented work comparing quantum and classical AI for nuclear fusion. I help power RedForge's Mars rover and am Vice President of KCL's Quantum Mechanics Society. I played semi-professional football and was selected for the Netherlands U16 squad."
 linkedin: https://www.linkedin.com/in/eli-rafael-israel
 order: 80
 ---
