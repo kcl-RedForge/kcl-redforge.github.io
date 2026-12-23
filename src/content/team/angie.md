@@ -1,5 +1,5 @@
 ---
-name: "Angie Wei"
+name: "Angelina Wei"
 role: "Electronics and Power"
 project: ERC
 team: "Electronics & Power"
