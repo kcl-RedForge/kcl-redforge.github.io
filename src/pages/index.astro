@@ -158,14 +158,14 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
         <apply.Content />
         {site.applicationsOpen && <p>{site.cycleCloses && `This application cycle closes on ${site.cycleCloses}, so apply by then to be part of it. `}Applications stay open all year{site.cycleCloses && ', and later ones go into the next cycle'}.</p>}
       </div>
+      {site.applicationsOpen
+        ? <a class="btn btn-red btn-lg" href={site.applyUrl} data-goatcounter-click="apply-section" data-goatcounter-title="Apply, homepage Apply section">Apply to RedForge <span class="arrow">→</span></a>
+        : <a class="btn btn-ghost btn-lg" href={site.instagram}>Follow {site.instagramHandle} for the next cycle</a>}
       <dl class="apply-grid">
         <div><dt class="label">// Who</dt><dd class="title small">First year to PhD</dd></div>
         <div><dt class="label">// Status</dt><dd class="title small">{site.applicationsOpen ? 'Open' : 'Closed'}</dd></div>
         {site.applicationsOpen && site.cycleCloses && <div><dt class="label">// Cycle closes</dt><dd class="title small">{site.cycleCloses}</dd></div>}
       </dl>
-      {site.applicationsOpen
-        ? <a class="btn btn-red btn-lg" href={site.applyUrl} data-goatcounter-click="apply-section" data-goatcounter-title="Apply, homepage Apply section">Apply to RedForge <span class="arrow">→</span></a>
-        : <a class="btn btn-ghost btn-lg" href={site.instagram}>Follow {site.instagramHandle} for the next cycle</a>}
       {site.applicationsOpen && (
         <details class="faq">
           <summary>
@@ -199,6 +199,7 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
   .hero-body { margin: 32px 0 0; max-width: 52ch; color: var(--ink-soft); font-size: clamp(17px, 1.8vw, 21px); line-height: 1.5; }
   .hero-ctas { margin-top: 36px; display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
   .hero-ctas-2 { margin-top: 12px; }
+  @media (max-width: 640px) { .hero-body { margin-top: 24px; } .hero-ctas { margin-top: 28px; gap: 10px; } .hero-ctas-2 { margin-top: 10px; } .hero-ctas .btn { padding-left: 16px; padding-right: 16px; } }
   .btn-meta { color: var(--ink-muted); letter-spacing: .1em; }
   .hero-mail { margin: 20px 0 0; display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 12px; }
   .hero-deadline { margin-top: 28px; }
@@ -245,12 +246,14 @@ const galleryPhoto = (p: string) => galleryColour && p.endsWith('.jpg') ? p.repl
   .panel .heading { margin: 16px 0 24px; }
 
   /* Apply */
-  .apply { overflow: hidden; }
+  /* Links to #apply skip the section's top padding, so the Apply button is on screen straight away */
+  .apply { overflow: hidden; scroll-margin-top: calc(24px - clamp(72px, 12vw, 160px)); }
+  .apply .btn-lg { margin-top: 36px; }
   .apply-glow { position: absolute; left: -15%; top: 10%; width: 80%; height: 70%; background: radial-gradient(closest-side, rgba(226,35,26,.26), rgba(226,35,26,0)); pointer-events: none; }
   .apply-inner { position: relative; }
-  .apply-display { font-size: clamp(72px, 17vw, 236px); margin: 20px 0 0 -0.04em; white-space: nowrap; }
+  .apply-display { font-size: clamp(72px, min(17vw, 22vh), 236px); margin: 20px 0 0 -0.04em; white-space: nowrap; }
   .apply-display .red { color: var(--kings-red); }
-  .apply-body { margin-top: 40px; font-size: clamp(17px, 2vw, 21px); }
+  .apply-body { margin-top: clamp(24px, 4vw, 40px); font-size: clamp(17px, 2vw, 21px); }
   .apply-body :global(p) { color: var(--ink); }
   .apply-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); column-gap: 24px; margin: 48px 0; border-top: 1px solid var(--seam); }
   .apply-grid > div { padding: 24px 0; }
