@@ -9,6 +9,10 @@ disciplines: [Digging mechanism, Drivetrain, Electronics, Autonomy]
 stats:
   - { value: "80 kg", label: "Robot mass limit" }
   - { value: "July 2027", label: "Finals" }
+subteams:
+  - { team: "Excavation", builds: "The digging mechanism" }
+  - { team: "Power & Comms", builds: "The power system and the link to the robot" }
+  - { team: "Compute & Autonomy", builds: "The on-board computer and the software that drives it" }
 image: /images/lunar-robot.webp
 imageCaption: "Lunar robot concept drawing, December 2026"
 order: 2
@@ -17,5 +21,3 @@ order: 2
 A year-long challenge, modelled on NASA's Lunabotics, to build a robot that works on the Moon. In a simulated lunar arena the robot must cross boulders and craters, dig lunar soil and build a protective berm.
 
 Each run lasts 20 minutes, and only material inside a 1.5 by 0.9 metre target area counts. Digging, driving and dumping with nobody at the controls earns 450 points.
-
-Sub-teams own whole subsystems: the digging mechanism, drivetrain, electronics or autonomy software.
