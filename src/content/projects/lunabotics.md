@@ -4,11 +4,12 @@ name: UK Lunabotics
 summary: A lunar construction robot that crosses craters, digs regolith and builds a berm.
 organiser: The Open University
 location: Simulated lunar arena, The Open University
+finals: 6–8 July 2027
 website: https://uklunabotics.co.uk
 disciplines: [Digging mechanism, Drivetrain, Electronics, Autonomy]
 stats:
   - { value: "80 kg", label: "Robot mass limit" }
-  - { value: "July 2027", label: "Finals" }
+  - { value: "20 min", label: "Length of each run" }
 subteams:
   - { team: "Excavation", builds: "The digging mechanism" }
   - { team: "Power & Comms", builds: "The power system and the link to the robot" }

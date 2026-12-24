@@ -12,7 +12,21 @@ import sponsorship from '../data/sponsorship.json';
 const entry = await getEntry('sections', 'sponsors');
 if (!entry) throw new Error('Missing src/content/sections/sponsors.md');
 const sponsorText = { title: entry.data.title, Content: (await render(entry)).Content };
-const members = (await getCollection('team')).length;
+const team = await getCollection('team');
+// What members study, counted from the course line on their cards.
+const fields: [string, RegExp][] = [
+  ['Electronic engineering', /electronic/i],
+  ['Computer science and AI', /computer science|artificial intelligence/i],
+  ['General engineering', /general engineering/i],
+  ['Biomedical engineering', /biomedical/i],
+  ['Physics', /physics/i],
+  ['Medicine', /medicine/i],
+  ['Other subjects', /./],
+];
+const fieldOf = (course: string) => fields.find(([, match]) => match.test(course))?.[0];
+const studying = fields
+  .map(([name]) => ({ name, count: team.filter((m) => fieldOf(m.data.course ?? '') === name).length }))
+  .filter((s) => s.count > 0);
 const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL%20RedForge`;
 ---
 <Base title="Sponsors · KCL RedForge" description="Sponsor KCL RedForge, the King's College London student team building a Mars rover and a lunar robot: what support pays for and what sponsors get.">
@@ -28,21 +42,38 @@ const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL
         </div>
       </div>
       <SponsorList />
-      <dl class="support">
-        {sponsorship.map((s) => <div><dt class="label">// {s.title}</dt><dd>{s.text}</dd></div>)}
+    </div>
+    <div class="wrap backing">
+      <h2 class="label">// What sponsors get</h2>
+      <dl class="facts benefits">
+        {sponsorship.benefits.map((s) => <div><dt class="heading">{s.title}</dt><dd>{s.text}</dd></div>)}
       </dl>
+      <p class="note">What you get depends on the sponsor level. Email us and we’ll send you the levels.</p>
+    </div>
+    <div class="wrap backing">
+      <h2 class="label">// The people you would reach</h2>
+      <p class="who">{team.length} members, nearly all undergraduates, each chosen through a competitive application. RedForge is part of KCL Electronics, a community of 140+ makers at King’s.</p>
+      <dl class="studying">
+        {studying.map((s) => <div><dt>{s.name}</dt><dd>{s.count}</dd></div>)}
+      </dl>
+      <TeamPhoto lazy />
+      <a class="btn btn-ghost team-link" href={url('team/')}>Meet the team <span class="arrow">→</span></a>
     </div>
     <div class="wrap backing">
       <h2 class="label">// What you would be supporting</h2>
       <ProjectCards />
+      <dl class="facts support">
+        {sponsorship.support.map((s) => <div><dt class="heading">{s.title}</dt><dd>{s.text}</dd></div>)}
+      </dl>
     </div>
     <div class="wrap backing">
-      <h2 class="label">// Who you would be supporting</h2>
-      <p class="who">{members} members, nearly all undergraduates, each chosen through a competitive application. RedForge is part of KCL Electronics, a community of 140+ makers at King’s.</p>
-      <TeamPhoto lazy />
+      <h2 class="label">// How it works</h2>
+      <ol class="facts steps">
+        {sponsorship.steps.map((s) => <li><h3 class="heading">{s.title}</h3><p>{s.text}</p></li>)}
+      </ol>
       <div class="sponsor-cta">
         <a class="btn btn-red" href={partnerMail} data-goatcounter-click="partner-sponsors-end" data-goatcounter-title="Partner with us, end of Sponsors page">Partner with us <span class="arrow">→</span></a>
-        <a class="btn btn-ghost" href={url('team/')}>Meet the team <span class="arrow">→</span></a>
+        <p class="contact"><span class="label">Email</span> <a class="link data" href={partnerMail}>{site.contactEmail}</a></p>
       </div>
     </div>
   </section>
@@ -57,9 +88,21 @@ const partnerMail = `mailto:${site.contactEmail}?subject=Partnering%20with%20KCL
   .sponsors { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--space-5) clamp(48px, 8vw, 120px); align-items: start; }
   .sponsor-cta { margin-top: 32px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; }
   .contact { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px; }
-  .support { grid-column: 1 / -1; margin: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); border-top: 1px solid var(--seam); }
-  .support > div { padding: 24px 0; }
-  .support dd { margin: 12px 0 0; color: var(--ink-soft); }
-  @media (max-width: 860px) { .support { grid-template-columns: minmax(0, 1fr); } .support > div + div { border-top: 1px solid var(--seam); } }
-  @media (max-width: 860px) { .sponsors { grid-template-columns: 1fr; } }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+  .facts > * { padding: 24px 0; border-top: 1px solid var(--seam); }
+  .facts dd, .facts p { margin: 8px 0 0; color: var(--ink-soft); }
+  .support { margin-top: 32px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { counter-reset: step; }
+  .steps li { counter-increment: step; }
+  .steps .heading::before { content: counter(step) "."; color: var(--red-hot); margin-right: 8px; }
+  .note { margin: 8px 0 0; color: var(--ink-muted); }
+  .studying { margin: 32px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 clamp(24px, 4vw, 56px); }
+  .studying > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 12px 0; border-top: 1px solid var(--seam); }
+  .studying dt { color: var(--ink-soft); }
+  .studying dd { margin: 0; font-family: var(--display); font-stretch: 125%; font-weight: 800; font-size: 22px; line-height: 1; }
+  .team-link { margin-top: 32px; }
+  @media (max-width: 860px) {
+    .sponsors, .facts, .studying { grid-template-columns: minmax(0, 1fr); }
+    .facts > * { padding: 18px 0; }
+  }
 </style>

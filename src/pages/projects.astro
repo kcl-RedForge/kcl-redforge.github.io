@@ -28,6 +28,7 @@ const fig = (i: number) => String(i + 1).padStart(2, '0');
               <dl class="meta">
                 <div><dt class="label">Organiser</dt><dd class="data">{p.data.organiser}</dd></div>
                 <div><dt class="label">Arena</dt><dd class="data">{p.data.location}</dd></div>
+                {p.data.finals && <div><dt class="label">Finals</dt><dd class="data">{p.data.finals}</dd></div>}
               </dl>
               <ul class="chips" aria-label="Disciplines">
                 {p.data.disciplines.map((d) => <li class="label chip">{d}</li>)}

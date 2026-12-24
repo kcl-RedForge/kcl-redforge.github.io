@@ -13,6 +13,7 @@ const projects = defineCollection({
     summary: z.string(),          // one line, shown under the name
     organiser: z.string(),
     location: z.string(),
+    finals: z.string().optional(),      // competition dates, e.g. 6–8 July 2027
     website: z.string().url(),
     disciplines: z.array(z.string()),
     stats: z.array(z.object({ value: z.string(), label: z.string() })).default([]),
