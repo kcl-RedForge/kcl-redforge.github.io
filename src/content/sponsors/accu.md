@@ -1,6 +1,6 @@
 ---
 name: Accu
-tier: Components partner
+tier: Supporter
 website: https://www.accu.co.uk/
 order: 3
 ---
