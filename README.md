@@ -8,7 +8,7 @@ Everything you'd normally want to change is a small text file. Open it on GitHub
 
 | To change… | Edit this |
 | --- | --- |
-| Apply link, open/closed status, review cycle, season, contact email, Instagram | `src/data/site.json` |
+| Apply link, open/closed status, application cycle date, season, contact email, Instagram | `src/data/site.json` |
 | About text | `src/content/sections/about.md` |
 | Apply section text | `src/content/sections/apply.md` |
 | Sponsors text | `src/content/sections/sponsors.md` |
@@ -21,13 +21,13 @@ Everything you'd normally want to change is a small text file. Open it on GitHub
 
 Notes:
 - Files starting with `_` never show on the site; they're templates.
-- The team section shows a "core team forming" panel until the first member file exists.
+- Each member file adds a card to the Team page and a photo to the homepage gallery.
 - Applications are always open, in cycles. The next cycle close date is `"cycleCloses"` in `site.json` and shows everywhere on the site from there (set it to `""` to hide it). If they ever need to close, set `"applicationsOpen": false` and the buttons switch to a "follow us on Instagram" message.
 - If a change breaks the build, the live site stays on the last good version. Check the **Actions** tab to see what went wrong.
 
 ## Style
 
-Follow the KCL RedForge design system: void black, one red thing per section, Archivo 125% capitals for titles, IBM Plex Mono `// status lines`. No emoji, no exclamation marks, no hype words. Team photos are shown in greyscale automatically.
+Follow the KCL RedForge design system: void black, one red thing per section, Archivo 125% capitals for titles, IBM Plex Mono `// status lines`. No emoji, no exclamation marks, no hype words. Team photos are 4:3 and shown in colour: save each one in both `public/images/team/` and `public/images/team/colour/`, or the picture breaks.
 
 ## Custom domain
 
