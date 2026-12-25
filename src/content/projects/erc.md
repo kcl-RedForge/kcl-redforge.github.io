@@ -1,7 +1,7 @@
 ---
 code: ERC
 name: European Rover Challenge
-summary: A 75 kg Mars rover with a drone and robotic arm, built from scratch.
+summary: A Mars rover with a drone and robotic arm, built from scratch.
 organiser: European Space Foundation
 location: Outdoor Mars Yard, Poland
 finals: 27–29 August 2027 (provisional)

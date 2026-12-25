@@ -83,6 +83,11 @@ a { color: inherit; }
 
 .link { color: var(--ink); text-decoration: none; border-bottom: 1px solid var(--ink-faint); padding-bottom: 2px; }
 .link:hover { border-color: var(--red-hot); }
+/* Touch screens: a bigger tap area around small text links, without changing how they look */
+@media (pointer: coarse) {
+  .link { position: relative; }
+  .link::after { content: ""; position: absolute; inset: -11px -8px; }
+}
 .link-plain { text-decoration: none; color: inherit; }
 .link-plain:hover { color: var(--ink); }
 

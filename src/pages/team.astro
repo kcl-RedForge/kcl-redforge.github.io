@@ -86,6 +86,7 @@ const initials = (n: string) => n.split(/\s+/).map((w) => w[0]).slice(0, 2).join
   .member-course { margin: 8px 0 0; color: var(--ink-muted); font-size: 14px; }
   .member-bio { margin: 16px 0 0; color: var(--ink-soft); font-size: 15px; line-height: 1.55; }
   .member-links { display: flex; flex-wrap: wrap; gap: 12px 24px; margin: 16px 0 0; }
+  @media (pointer: coarse) { .team-jump, .member-links { row-gap: 24px; } }
   /* Phones: small photo beside the name, so the page is not one screen per person. */
   @media (max-width: 600px) {
     .team { gap: 12px; }
