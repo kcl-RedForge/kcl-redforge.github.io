@@ -1,8 +1,8 @@
 ---
 name: "Devesh Namasivayam"
-role: "Compute and Autonomy"
+role: "Navigation & Comms"
 project: LUN
-team: "Compute & Autonomy"
+team: "Navigation & Comms"
 course: "BEng General Engineering, Year 1"
 joined: "Nov 26"
 photo: /images/team/devesh.jpg

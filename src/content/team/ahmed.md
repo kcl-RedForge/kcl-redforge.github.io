@@ -1,8 +1,8 @@
 ---
 name: "Ahmed El Eulj"
-role: "Mechatronics, excavation"
+role: "Mechatronics"
 project: LUN
-team: "Excavation"
+team: "Mechatronics"
 course: "BEng Electronic Engineering, Year 2"
 joined: "Nov 26"
 photo: /images/team/ahmed.jpg

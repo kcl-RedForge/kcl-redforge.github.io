@@ -11,9 +11,9 @@ stats:
   - { value: "80 kg", label: "Robot mass limit" }
   - { value: "20 min", label: "Length of each run" }
 subteams:
-  - { team: "Excavation", builds: "The digging mechanism" }
-  - { team: "Power & Comms", builds: "The power system and the link to the robot" }
-  - { team: "Compute & Autonomy", builds: "The on-board computer and the software that drives it" }
+  - { team: "Mechatronics", builds: "The chassis, the drive and the digging mechanism" }
+  - { team: "Navigation & Comms", builds: "The on-board computer, the software that drives the robot and the link to it" }
+  - { team: "Power Systems & Sensors", builds: "The battery, emergency stop and energy monitoring" }
 image: /images/lunar-robot.webp
 imageCaption: "Lunar robot concept drawing, December 2026"
 order: 2

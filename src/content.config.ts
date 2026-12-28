@@ -31,7 +31,7 @@ const team = defineCollection({
     role: z.string(),
     roleNote: z.string().optional(),    // secondary roles, shown smaller on the Team page only
     project: z.enum(['ERC', 'LUN', 'MCX', 'GEN']),
-    team: z.string().optional(),        // sub-team, e.g. Mechatronics; "Leads" for project leads
+    team: z.union([z.string(), z.array(z.string())]).optional(), // sub-team(s), e.g. Mechatronics; "Leads" for project leads
     course: z.string().optional(),
     joined: z.string().optional(),      // application cycle, e.g. "Nov 25"
     bio: z.string().optional(),
