@@ -1,8 +1,8 @@
 ---
 name: "Aayush Mathampatt"
-role: "Power and Comms"
+role: "Power Systems and Comms"
 project: LUN
-team: "Power & Comms"
+team: ["Power Systems & Sensors", "Navigation & Comms"]
 course: "BSc Computer Science, Year 1"
 joined: "Nov 26"
 photo: /images/team/aayush.jpg

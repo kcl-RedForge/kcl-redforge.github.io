@@ -1,8 +1,8 @@
 ---
 name: "Ari Akhawais"
-role: "Mechatronics, excavation"
+role: "Mechatronics"
 project: LUN
-team: "Excavation"
+team: "Mechatronics"
 course: "MEng Biomedical Engineering, Year 1"
 joined: "Nov 26"
 photo: /images/team/silhouette.svg
